@@ -202,7 +202,7 @@ export function createSettingsPanel({
     displaySec.append(h('p', { class: 'settings-note' }, 'CT-102B numbers are estimates.'));
   }
   if (numbersAreEstimates('CT-157')) {
-    displaySec.append(h('p', { class: 'settings-note' }, 'CT-157 numbers are estimates.'));
+    displaySec.append(h('p', { class: 'settings-note' }, 'CT-157: unchecked public PC-21 figures and estimates, not yet accepted by a pilot. It flies the Harvard’s pattern and speeds, so it is nearer its stall: 92 KIAS clean, against the Harvard’s 84.'));
   }
 
   const syncModified = () => {
