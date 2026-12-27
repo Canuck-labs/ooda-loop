@@ -1,0 +1,100 @@
+{
+  "id": "mode3-joint",
+  "label": "Mode 3 — Joint Harvard & Grob Patterns + Orders/Tower Policy (TR-277 32-Knob)",
+  "params": {
+    "astra.patternAltFt": { "fixed": false, "min": 2900, "max": 4000, "step": 100 },
+    "astra.climbOutLevel": { "fixed": false },
+    "astra.climbOutLevelAltFt": { "fixed": false },
+    "astra.climbOutLevelSpeed": { "fixed": false },
+    "astra.straightInAltFt": { "fixed": false, "min": 2400, "max": 3500, "step": 100 },
+    "astra.breakoutAltFt": { "fixed": false, "min": 3750, "max": 5000, "step": 250 },
+    "astra.patternDownwindOutFt": { "fixed": false },
+    "astra.squareLegFt": { "fixed": false },
+    "astra.fortyFiveLegMeetsFt": { "fixed": false },
+    "astra.crosswindTurnRule": { "fixed": false },
+    "astra.crosswindTurnAlongFt": { "fixed": false },
+    "astra.finalRollOutNm": { "fixed": false },
+    "astra.straightInBaseFt": { "fixed": false },
+    "harvard.patternAltFt": { "fixed": false, "min": 3500, "max": 4500, "step": 250 },
+    "harvard.straightInAltFt": { "fixed": false },
+    "harvard.breakoutAltFt": { "fixed": false, "min": 4500, "max": 5500, "step": 250 },
+    "harvard.downwindOutFt": { "fixed": false },
+    "harvard.squareLegFt": { "fixed": false },
+    "harvard.fortyFiveMeetsFt": { "fixed": false },
+    "harvard.crosswindTurnRule": { "fixed": false },
+    "harvard.crosswindTurnAlongFt": { "fixed": false },
+    "harvard.windowNm": { "fixed": false },
+    "harvard.straightInBaseFt": { "fixed": false },
+    "policy.finalSpacingFt": { "fixed": false },
+    "policy.dissimilarFinalSpacingFt": { "fixed": false },
+    "policy.grobStraightInSpacingFt": { "fixed": false },
+    "policy.harvardLaterBreak": { "fixed": false },
+    "policy.towerGrobSiPolicy": { "fixed": false },
+    "policy.towerGrobSiCircuitCap": { "fixed": false },
+    "policy.grobExtendUnderHarvardFinal": { "fixed": false },
+    "policy.towerEarlyPflHold": { "fixed": false },
+    "policy.climbOutOvertakePolicy": { "fixed": false }
+  },
+  "nsga2": {
+    "popSize": 32,
+    "generations": 5,
+    "crossoverRate": 0.85
+  },
+  "pilotSeeds": [
+    {
+      "policy.dissimilarFinalSpacingFt": 3500
+    },
+    {
+      "policy.towerGrobSiPolicy": "si_plus_circuit_cap",
+      "policy.towerGrobSiCircuitCap": 3
+    },
+    {
+      "policy.grobExtendUnderHarvardFinal": "extend_past_clear",
+      "policy.towerEarlyPflHold": "high_key"
+    },
+    {
+      "policy.climbOutOvertakePolicy": "offset_climb_right"
+    },
+    {
+      "policy.dissimilarFinalSpacingFt": 3500,
+      "policy.towerGrobSiPolicy": "si_plus_circuit_cap",
+      "policy.towerGrobSiCircuitCap": 3,
+      "astra.crosswindTurnRule": "ground-point",
+      "astra.crosswindTurnAlongFt": 12000,
+      "policy.grobExtendUnderHarvardFinal": "extend_past_clear",
+      "policy.climbOutOvertakePolicy": "offset_climb_right"
+    },
+    {
+      "harvard.windowNm": 1.0,
+      "harvard.downwindOutFt": 13671,
+      "policy.dissimilarFinalSpacingFt": 3500
+    },
+    {
+      "astra.crosswindTurnRule": "ground-point",
+      "astra.crosswindTurnAlongFt": 12000,
+      "harvard.crosswindTurnRule": "ground-point",
+      "harvard.crosswindTurnAlongFt": 21000,
+      "harvard.downwindOutFt": 13671,
+      "policy.dissimilarFinalSpacingFt": 3500,
+      "policy.towerGrobSiPolicy": "si_plus_circuit_cap",
+      "policy.towerGrobSiCircuitCap": 3,
+      "policy.climbOutOvertakePolicy": "offset_climb_right"
+    },
+    {
+      "harvard.patternAltFt": 4000,
+      "astra.patternAltFt": 3000,
+      "harvard.breakoutAltFt": 5000,
+      "astra.breakoutAltFt": 4000,
+      "policy.dissimilarFinalSpacingFt": 3500,
+      "policy.grobExtendUnderHarvardFinal": "extend_past_clear",
+      "policy.towerEarlyPflHold": "high_key"
+    },
+    {
+      "harvard.patternAltFt": 4500,
+      "astra.patternAltFt": 3000,
+      "harvard.breakoutAltFt": 5500,
+      "astra.breakoutAltFt": 4000,
+      "policy.grobExtendUnderHarvardFinal": "extend_past_clear"
+    }
+  ]
+}

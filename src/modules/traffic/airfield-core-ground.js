@@ -1,0 +1,366 @@
+// High-resolution procedural vector and satellite ground plane for Moose Jaw (CYMJ)
+// aerodrome core complex (Runways 29L/11R, 29R/11L, 03/21, taxiways and south apron).
+//
+// Adheres to D411: Strict memory disposal of geometries, materials, textures, and canvas.
+// Coordinates: Local feet relative to CYMJ anchor (X east, Y north, Z up).
+
+import { createTileLayer, ESRI_IMAGERY, tilesFor } from '../../ui-kit/map-tiles.js';
+import { makeLocalRef, latLonToLocalFt, localFtToLatLon, lonLatToTile } from '../../core/geo.js';
+import { THRESHOLD_DATA_ELEV_FT, THRESHOLD_29L as TH, DEPARTURE_END_29L as DEP, THRESHOLD_29R, DEPARTURE_END_29R, RUNWAY_03, RUNWAY_21, RUNWAY_WIDTH_FT } from './airfield.js';
+
+/**
+ * Authoritative Moose Jaw aerodrome core bounding box in local feet.
+ * Encompasses Runway 29L threshold and departure end (airfield.js, true feet since TR-67),
+ * parallel runway 29R/11L, cross runway 03/21, and the south flight line / apron.
+ */
+export const AIRFIELD_CORE_BOUNDS_FT = Object.freeze({
+  minX: -7000,
+  maxX: 7000,
+  minY: -8000,
+  maxY: 4000,
+  width: 14000,
+  height: 12000,
+  centerX: 0,
+  centerY: -2000,
+});
+
+/**
+ * Calculates geographic lat/lon bounding box for the core box.
+ * @param {{ lat: number, lon: number }} anchor
+ * @param {{ minX: number, maxX: number, minY: number, maxY: number }} [bounds]
+ */
+export function getCoreCorners(anchor, bounds = AIRFIELD_CORE_BOUNDS_FT) {
+  const ref = makeLocalRef(anchor.lat, anchor.lon);
+  const sw = localFtToLatLon(ref, bounds.minX, bounds.minY);
+  const ne = localFtToLatLon(ref, bounds.maxX, bounds.maxY);
+  return {
+    north: Math.max(sw.lat, ne.lat),
+    south: Math.min(sw.lat, ne.lat),
+    west: Math.min(sw.lon, ne.lon),
+    east: Math.max(sw.lon, ne.lon),
+  };
+}
+
+/**
+ * Determines optimal tile zoom level such that requested tile count <= maxTiles.
+ * Prevents exceeding MAX_TILES_PER_DRAW (64).
+ * @param {{ north: number, south: number, west: number, east: number }} corners
+ * @param {number} [maxTiles=36]
+ */
+export function getOptimalCoreTileZoom(corners, maxTiles = 36) {
+  let z = 18;
+  while (z >= 10) {
+    const a = lonLatToTile(corners.west, corners.north, z);
+    const b = lonLatToTile(corners.east, corners.south, z);
+    const count = (Math.abs(b.x - a.x) + 1) * (Math.abs(b.y - a.y) + 1);
+    if (count <= maxTiles) return z;
+    z--;
+  }
+  return 14;
+}
+
+/**
+ * Computes the list of Web Mercator tiles covering the airfield core box.
+ * Guarantees tile count <= maxTiles (default 36) and strictly below the 64-tile limit.
+ * @param {{ lat: number, lon: number }} anchor
+ * @param {{ bounds?: typeof AIRFIELD_CORE_BOUNDS_FT, source?: any, maxTiles?: number }} [options]
+ */
+export function coreTilesFor(anchor, { bounds = AIRFIELD_CORE_BOUNDS_FT, source = ESRI_IMAGERY, maxTiles = 36 } = {}) {
+  const corners = getCoreCorners(anchor, bounds);
+  const optimalZoom = getOptimalCoreTileZoom(corners, maxTiles);
+  const effectiveMaxZoom = Math.min(source?.maxZoom ?? optimalZoom, optimalZoom);
+  const pxPerFt = 2048 / bounds.width;
+  return tilesFor(corners, pxPerFt, effectiveMaxZoom);
+}
+
+/**
+ * Creates a fallback mock 2D rendering context for headless Node environments.
+ */
+export function createMockContext() {
+  const state = {
+    fillStyle: '#000000',
+    strokeStyle: '#000000',
+    lineWidth: 1,
+    lineCap: 'butt',
+    lineJoin: 'miter',
+    font: '10px sans-serif',
+    textAlign: 'left',
+    textBaseline: 'alphabetic',
+  };
+  return new Proxy(state, {
+    get(target, prop) {
+      if (prop in target) return target[prop];
+      if (prop === 'measureText') return (text) => ({ width: String(text).length * 8 });
+      return () => {};
+    },
+    set(target, prop, value) {
+      target[prop] = value;
+      return true;
+    },
+  });
+}
+
+/**
+ * Creates a mock canvas for Node test environments where DOM is not available.
+ */
+export function createMockCanvas(width = 2048, height = 2048) {
+  const ctx = createMockContext();
+  return {
+    width,
+    height,
+    clientWidth: width,
+    clientHeight: height,
+    getContext: (type) => (type === '2d' ? ctx : null),
+    addEventListener() {},
+    removeEventListener() {},
+  };
+}
+
+/**
+ * High-fidelity offline procedural vector painter for the 2048x2048 core canvas.
+ * Renders infield grass and
+ * Runway 29L/11R (7,250 ft), parallel Runway 29R/11L (8,260 ft) and cross Runway 03/21, all measured (airfield.js).
+ *
+ * Safe to execute in both browser CanvasRenderingContext2D and mock/Node environments without throwing.
+ *
+ * @param {CanvasRenderingContext2D | any} ctx
+ * @param {{ width?: number, height?: number, bounds?: { minX: number, maxX: number, minY: number, maxY: number, width: number, height: number }, overlayOnly?: boolean }} [options]
+ */
+export function paintCoreAirfieldVector(ctx, { width = 2048, height = 2048, bounds = AIRFIELD_CORE_BOUNDS_FT, overlayOnly = false } = {}) {
+  if (!ctx) return;
+
+  const toPxX = (x) => ((x - bounds.minX) / bounds.width) * width;
+  const toPxY = (y) => ((bounds.maxY - y) / bounds.height) * height;
+
+  if (!overlayOnly) {
+    // 1. Infield grass background
+    ctx.fillStyle = '#273e31';
+    ctx.fillRect?.(0, 0, width, height);
+
+    // Cleared aerodrome infield mowing boundary
+    ctx.fillStyle = '#2d4839';
+    ctx.beginPath?.();
+    const infieldPts = [
+      [-5600, 1600], [-3800, 2600], [1200, 2200], [4800, -1800],
+      [4600, -4200], [2800, -6400], [-3200, -6400], [-5200, -3200],
+    ];
+    ctx.moveTo?.(toPxX(infieldPts[0][0]), toPxY(infieldPts[0][1]));
+    for (let i = 1; i < infieldPts.length; i++) {
+      ctx.lineTo?.(toPxX(infieldPts[i][0]), toPxY(infieldPts[i][1]));
+    }
+    ctx.closePath?.();
+    ctx.fill?.();
+
+    // The ramp and the taxiways are not drawn here: the paint layer draws them on their traced places, in the runways' grey
+    // (runway-markings.js, TR-128). This stand-in's own ramp sat about 6,000 ft south of the runways and its taxiways crossed
+    // grass and hangars (old V6-era places; the owner's ruling).
+  }
+
+  // 4. Runway Rendering Helper
+  function renderRunway({ p1, p2, widthFt = 150 }) {
+    const rdx = p2.x - p1.x;
+    const rdy = p2.y - p1.y;
+    const rlen = Math.hypot(rdx, rdy);
+    const ruX = rdx / rlen;
+    const ruY = rdy / rlen;
+    const rnX = ruY;
+    const rnY = -ruX; // perpendicular unit vector
+
+    const halfW = widthFt / 2;
+
+    // The runway's four corners
+    const c1 = [p1.x - halfW * rnX, p1.y - halfW * rnY];
+    const c2 = [p1.x + halfW * rnX, p1.y + halfW * rnY];
+    const c3 = [p2.x + halfW * rnX, p2.y + halfW * rnY];
+    const c4 = [p2.x - halfW * rnX, p2.y - halfW * rnY];
+
+    if (!overlayOnly) {
+      // The runway surface in the photo's own concrete colour (Esri's photo, 29L, 6 Oct), flat, so the stand-in that
+      // shows while the photo loads looks like the photo's runway (the owner's ruling; TR-107). Its paint is the
+      // sharp layer drawn over the photo (runway-markings.js, 29L/11R), not drawn here.
+      ctx.fillStyle = '#c6bca5';
+      ctx.beginPath?.();
+      ctx.moveTo?.(toPxX(c1[0]), toPxY(c1[1]));
+      ctx.lineTo?.(toPxX(c2[0]), toPxY(c2[1]));
+      ctx.lineTo?.(toPxX(c3[0]), toPxY(c3[1]));
+      ctx.lineTo?.(toPxX(c4[0]), toPxY(c4[1]));
+      ctx.closePath?.();
+      ctx.fill?.();
+    }
+  }
+
+  // Runway 29L / 11R: width 150 ft, centreline from the 29L threshold to the 11R threshold (airfield.js)
+  renderRunway({
+    p1: { x: TH.x, y: TH.y },
+    p2: { x: DEP.x, y: DEP.y },
+    widthFt: RUNWAY_WIDTH_FT['29L'],
+  });
+
+  // Runway 29R / 11L on its measured thresholds (airfield.js; the old copy sat 1,000 ft north of 29L, about 800 ft
+  // short of the photo).
+  renderRunway({
+    p1: THRESHOLD_29R,
+    p2: DEPARTURE_END_29R,
+    widthFt: RUNWAY_WIDTH_FT['29R'],
+  });
+
+  // Cross runway 03/21 on the NE-SW strip the photo shows (airfield.js; the old 04/22 copy sat about 1,500 ft west of it)
+  renderRunway({
+    p1: RUNWAY_03,
+    p2: RUNWAY_21,
+    widthFt: RUNWAY_WIDTH_FT['03'],
+  });
+}
+
+/**
+ * Creates the high-resolution 3D core ground mesh and connects it to dynamic Esri map tiles.
+ *
+ * @param {any} THREE The Three.js namespace
+ * @param {{
+ *   floor?: number,
+ *   anchor?: { lat: number, lon: number },
+ *   timers?: { after: Function, clearTimeout?: Function },
+ *   source?: any,
+ *   makeCanvas?: (width: number, height: number) => any,
+ *   makeImage?: () => any
+ * }} [options]
+ * @returns {{
+ *   mesh: any,
+ *   canvas: any,
+ *   texture: any,
+ *   tileLayer: any,
+ *   bounds: typeof AIRFIELD_CORE_BOUNDS_FT,
+ *   paint: () => void,
+ *   dispose: () => void
+ * }}
+ */
+export function createCoreGroundMesh(THREE, { floor = THRESHOLD_DATA_ELEV_FT, anchor, timers, source = ESRI_IMAGERY, makeCanvas, makeImage } = {}) {
+  const width = 2048;
+  const height = 2048;
+
+  let canvas = null;
+  if (typeof makeCanvas === 'function') {
+    canvas = makeCanvas(width, height);
+  } else if (typeof document !== 'undefined' && document?.createElement) {
+    canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+  } else {
+    canvas = createMockCanvas(width, height);
+  }
+
+  const ctx = canvas.getContext?.('2d');
+  if (ctx) {
+    paintCoreAirfieldVector(ctx, { width, height, bounds: AIRFIELD_CORE_BOUNDS_FT });
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.needsUpdate = true;
+
+  const geometry = new THREE.PlaneGeometry(AIRFIELD_CORE_BOUNDS_FT.width, AIRFIELD_CORE_BOUNDS_FT.height);
+  const material = new THREE.MeshBasicMaterial({
+    map: texture,
+    transparent: true,
+    opacity: 0.98,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+
+  const mesh = new THREE.Mesh(geometry, material);
+  // Slight Z offset (floor - 1.5) so it sits cleanly atop the regional base plane without z-fighting
+  mesh.position.set(AIRFIELD_CORE_BOUNDS_FT.centerX, AIRFIELD_CORE_BOUNDS_FT.centerY, floor - 1.5);
+
+  let tileLayer = null;
+  let disposed = false;
+
+  const corners = anchor ? getCoreCorners(anchor, AIRFIELD_CORE_BOUNDS_FT) : null;
+  const optimalZoom = corners ? getOptimalCoreTileZoom(corners, 36) : 15;
+  const effectiveSource = { ...source, maxZoom: Math.min(source?.maxZoom ?? optimalZoom, optimalZoom) };
+
+  function paintPhoto() {
+    if (disposed) return;
+    const c = canvas?.getContext?.('2d');
+    if (!c) return;
+
+    paintCoreAirfieldVector(c, { width: canvas.width, height: canvas.height, bounds: AIRFIELD_CORE_BOUNDS_FT });
+
+    if (tileLayer && anchor) {
+      const ref = makeLocalRef(anchor.lat, anchor.lon);
+      const pxPerFt = canvas.width / AIRFIELD_CORE_BOUNDS_FT.width;
+      tileLayer.draw(c, {
+        corners,
+        pxPerFt,
+        toScreen: (lat, lon) => {
+          const local = latLonToLocalFt(ref, lat, lon);
+          const x = ((local.x - AIRFIELD_CORE_BOUNDS_FT.minX) / AIRFIELD_CORE_BOUNDS_FT.width) * canvas.width;
+          const y = ((AIRFIELD_CORE_BOUNDS_FT.maxY - local.y) / AIRFIELD_CORE_BOUNDS_FT.height) * canvas.height;
+          return [x, y];
+        },
+      });
+    }
+
+    if (texture) {
+      texture.needsUpdate = true;
+    }
+  }
+
+  if (anchor && timers) {
+    const imgFactory = makeImage ?? (typeof Image !== 'undefined' ? () => new Image() : () => ({ src: '', onload: null, onerror: null }));
+    tileLayer = createTileLayer({
+      source: effectiveSource,
+      timers,
+      makeImage: imgFactory,
+      onChange: () => {
+        paintPhoto();
+      },
+    });
+    paintPhoto();
+  }
+
+  const kit = {
+    mesh,
+    canvas,
+    texture,
+    tileLayer,
+    bounds: AIRFIELD_CORE_BOUNDS_FT,
+    paint: paintPhoto,
+    dispose: () => {
+      disposed = true;
+      disposeCoreGroundMesh(kit);
+    },
+  };
+
+  return kit;
+}
+
+/**
+ * Strict memory cleanup of all Three.js core ground mesh resources under D411.
+ * Disposes geometries, materials, canvas textures, and tile layers.
+ *
+ * @param {{
+ *   mesh?: any,
+ *   texture?: any,
+ *   tileLayer?: any,
+ *   canvas?: any
+ * }} kit
+ */
+export function disposeCoreGroundMesh(kit) {
+  if (!kit) return;
+
+  if (kit.mesh) {
+    kit.mesh.removeFromParent?.();
+    kit.mesh.geometry?.dispose?.();
+    if (kit.mesh.material) {
+      if (Array.isArray(kit.mesh.material)) {
+        for (const m of kit.mesh.material) m?.dispose?.();
+      } else {
+        kit.mesh.material.dispose?.();
+      }
+    }
+  }
+
+  kit.texture?.dispose?.();
+  kit.tileLayer?.dispose?.();
+
+  kit.canvas = null;
+}

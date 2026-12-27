@@ -1,0 +1,24 @@
+# The relay as a Cloudflare Worker (relay/README.md, "Running it on Cloudflare"). Deploy from relay/:
+#   npx -y wrangler@4.147.0 deploy
+# Secrets are never written here. Add them with:
+#   npx -y wrangler@4.147.0 secret put FAA_CLIENT_ID        (and FAA_CLIENT_SECRET, when there is one)
+#   npx -y wrangler@4.147.0 secret put SIGNOUT_CODE         (the unit's shared code for the SOF's airspace sign-out log, SOF-74)
+name = "dads-sof-relay"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+[vars]
+# Exact origins only, never "allow all": the live site, local development and the Cloudflare previews.
+ALLOWED_ORIGINS = "https://canuck-labs.github.io,http://localhost:5173,http://127.0.0.1:5173,https://dads-ooda-preview.pages.dev,https://dads-ooda-preview.dads-ooda.workers.dev"
+# Also ask adsb.fi and merge by hex id, as on Netlify (the co-author's ruling); "none" turns it off.
+SECOND_FEED = "adsb.fi"
+
+# The SOF's shared airspace sign-out log (/signout, SOF-74). Make the database once with
+#   npx -y wrangler@4.147.0 d1 create dads-signout
+# then take the "#" off the four lines below and paste the database_id it prints (an id, not a secret). Until then /signout answers
+# 503 "not set up" and the SOF keeps its log on each computer.
+# [[d1_databases]]
+# binding = "SIGNOUT_DB"
+# database_name = "dads-signout"
+# database_id = "paste-the-id-here"

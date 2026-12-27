@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "name": "Moose Jaw Dynamic",
+  "anchor": {"lat":50.3303,"lon":-105.5592},
+  "routes": [
+    {
+      "id": "PAT1",
+      "name": "Overhead break",
+      "kind": "pattern",
+      "visible": false,
+      "color": "#58a6ff",
+      "landOdds": 0.2,
+      "points": [
+        {"label":"Threshold / Final","x":2796.0,"y":-2776.0,"alt":1892,"kt":100,"g":2},
+        {"label":"Departure End","x":-3572.0,"y":690.0,"alt":2500,"kt":140,"g":2},
+        {"label":"Climb out","x":-12311.2,"y":5446.6,"alt":3500,"kt":180,"g":2},
+        {"label":"Upwind","x":-16000.2,"y":7454.5,"alt":3500,"kt":220,"g":2},
+        {"label":"Crosswind","x":-25116.7,"y":-1450.8,"alt":3500,"kt":220,"g":2},
+        {"label":"Abeam departure end","x":-9394.6,"y":-10008.1,"alt":3500,"kt":220,"g":2},
+        {"label":"Downwind","x":14144.5,"y":-22820.1,"alt":3500,"kt":220,"g":2},
+        {"label":"45° leg","x":18107.7,"y":-15538.8,"alt":3500,"kt":220,"g":2},
+        {"label":"Final Entry","x":16656.0,"y":-10319.8,"alt":3500,"kt":220,"g":2},
+        {"label":"Break","x":1039.3,"y":-1819.9,"alt":3500,"kt":220,"g":2},
+        {"label":"Break exit","x":-1549.9,"y":-4213.3,"alt":3500,"kt":140,"g":2},
+        {"label":"Perch","x":6147.7,"y":-8687.6,"alt":3500,"kt":120,"g":1.4142},
+        {"label":"Window","x":6616.7,"y":-4855.6,"alt":2131,"kt":110,"g":1.4142}
+      ]
+    },
+    {
+      "id": "ENT1",
+      "name": "OHB Rejoin",
+      "kind": "entry",
+      "visible": false,
+      "color": "#bc8cff",
+      "attachTo": "PAT1",
+      "mergeIndex": 7,
+      "points": [
+        {"label":"Entry Start","x":-8616.0,"y":-64637.5,"alt":3500,"kt":220,"g":2,"phase":"rejoin"},
+        {"label":"Entry Mid","x":6592.2,"y":-36695.9,"alt":3500,"kt":220,"g":2,"phase":"rejoin"},
+        {"label":"Entry Gate","x":14144.5,"y":-22820.1,"alt":3500,"kt":220,"g":2,"phase":"rejoin"},
+        {"label":"Merge","x":18107.7,"y":-15538.8,"alt":3500,"kt":220,"g":2,"phase":"rejoin"}
+      ]
+    },
+    {
+      "id": "ENT2",
+      "name": "SI Rejoin",
+      "kind": "entry",
+      "visible": false,
+      "color": "#7ee787",
+      "attachTo": "PAT1",
+      "mergeIndex": 0,
+      "points": [
+        {"label":"Entry Start","x":-5006.1,"y":-66602.4,"alt":3500,"kt":160,"g":2,"phase":"straight_in"},
+        {"label":"Entry Mid","x":10202.1,"y":-38660.7,"alt":2700,"kt":140,"g":2,"phase":"straight_in"},
+        {"label":"Entry Gate","x":21143.9,"y":-18557.6,"alt":2700,"kt":120,"g":1.4142,"phase":"straight_in"},
+        {"label":"Final","x":18992.4,"y":-11591.4,"alt":2700,"kt":120,"g":1.4142,"phase":"final"},
+        {"label":"Glide path","x":16158.0,"y":-10048.7,"alt":2700,"kt":120,"g":1.4142,"phase":"final"},
+        {"label":"Window","x":6616.7,"y":-4855.6,"alt":2131,"kt":120,"g":1.4142,"phase":"final"},
+        {"label":"Merge","x":2796.0,"y":-2776.0,"alt":1892,"kt":100,"g":2,"phase":"final"}
+      ]
+    }
+  ],
+  "routesForOtherTypes": [
+    {
+      "id": "PAT_ASTRA",
+      "name": "Astra Pattern",
+      "kind": "pattern",
+      "type": "CT-102B",
+      "flown": "ct102b-overhead",
+      "visible": false,
+      "color": "#ffcc66",
+      "landOdds": 0.2,
+      "points": [
+        {"label":"Threshold / Final","x":2796.0,"y":-2776.0,"alt":1892,"kt":80,"g":2},
+        {"label":"Departure End","x":-3572.0,"y":690.0,"alt":2500,"kt":100,"g":1.1547},
+        {"label":"Downwind","x":-5579.8,"y":-2999,"alt":3000,"kt":100,"g":1.1547},
+        {"label":"Perch","x":5324.4,"y":-8934.0,"alt":3000,"kt":100,"g":1.1547},
+        {"label":"Window","x":6616.8,"y":-4855.6,"alt":2131,"kt":100,"g":1.1547},
+        {"label":"Initial","x":16656.0,"y":-10319.8,"alt":3000,"kt":180,"g":1.4142},
+        {"label":"Break","x":1039.3,"y":-1819.9,"alt":3000,"kt":180,"g":1.4142},
+        {"label":"Upwind","x":-5477.0,"y":1726.8,"alt":3000,"kt":100,"g":1.4142},
+        {"label":"Crosswind","x":-18362.8,"y":3536.2,"alt":3000,"kt":180,"g":1.4142},
+        {"label":"Pattern downwind","x":-7942.3,"y":-7339.7,"alt":3000,"kt":180,"g":1.4142},
+        {"label":"Square leg","x":15596.9,"y":-20151.7,"alt":3000,"kt":180,"g":1.4142},
+        {"label":"45° leg","x":18107.7,"y":-15538.8,"alt":3000,"kt":180,"g":1.4142}
+      ]
+    }
+  ],
+  "aircraft": [
+    {"id":"A1","type":"CT-156","routeId":"PAT1","startIndex":0,"startsAtSec":12},
+    {"id":"A2","type":"CT-156","routeId":"PAT1","startIndex":0,"startsAtSec":137},
+    {"id":"A3","type":"CT-156","routeId":"PAT1","startIndex":0,"startsAtSec":177},
+    {"id":"A4","type":"CT-156","routeId":"PAT1","startIndex":0,"startsAtSec":592},
+    {"id":"A5","type":"CT-156","routeId":"ENT1","startIndex":0,"startsAtSec":856},
+    {"id":"A6","type":"CT-156","routeId":"ENT2","startIndex":0,"startsAtSec":884},
+    {"id":"A7","type":"CT-156","routeId":"ENT1","startIndex":0,"startsAtSec":902}
+  ],
+  "routeOptions": {"flyRoundedTurns":true,"radiusFromG":true,"manualRadiusFt":1800,"trueArcs":true},
+  "conflictLimits": {"latFt":200,"vertFt":200,"cautionLatFt":500,"cautionVertFt":500},
+  "view": {
+    "playbackSpeed": 1,
+    "zoom": 0.95,
+    "showTrails": false,
+    "showLabels": true,
+    "showRoutePoints": false,
+    "showLegDistances": false,
+    "showTurnData": false,
+    "showBubbles": false,
+    "showCautionRings": true,
+    "center": {"x":3754.1,"y":-18850.3},
+    "photo": {"show":true,"aboveGrid":true,"opacity":1,"trim":1,"offsetEastFt":0,"offsetNorthFt":0}
+  },
+  "notes": ""
+}

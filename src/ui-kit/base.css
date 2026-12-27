@@ -1,0 +1,700 @@
+/* Page-wide base styles. Modules scope their own styles under
+   [data-module="<id>"] and never override with the important flag. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--text-md) / 1.5 var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  margin: 0 0 var(--space-3);
+}
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+button.primary,
+.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+button:disabled,
+button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Collapsible panels (ui-kit/panel.js) */
+.panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+.panel-header {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.panel-toggle {
+  width: 100%;
+  justify-content: space-between;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+}
+
+.panel-toggle::after {
+  content: '▾';
+  color: var(--text-muted);
+}
+
+.panel.is-collapsed .panel-toggle::after {
+  content: '▸';
+}
+
+.panel-body {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+/* The Settings menu every module keeps its tuning numbers in (ui-kit/settings-menu.js) */
+.settings-body {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.settings-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings-group > legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.settings-footer {
+  margin-top: var(--space-4);
+}
+
+/* Controls bound to settings (ui-kit/controls.js) */
+.control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+
+.control > label,
+.control-choice > legend {
+  flex: 1 1 100%;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.control-checkbox > label {
+  flex: 1 1 auto;
+  color: var(--text);
+  font-size: var(--text-md);
+}
+
+.control input[type='number'],
+.control select {
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+}
+
+.control input[type='number'] {
+  width: 8em;
+}
+
+.control input[type='range'] {
+  flex: 1 1 8em;
+  accent-color: var(--accent);
+}
+
+.control input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+.control-unit,
+.control-value {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.control-message {
+  flex: 1 1 100%;
+  color: var(--bad);
+  font-size: var(--text-sm);
+}
+
+.control-message.is-note {
+  color: var(--text-muted);
+}
+
+.control-message:empty {
+  display: none;
+}
+
+.control-choice {
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice-option {
+  position: relative;
+  display: inline-flex;
+}
+
+.choice-option input {
+  position: absolute;
+  opacity: 0;
+}
+
+.choice-option span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-raised);
+  cursor: pointer;
+}
+
+.choice-option:first-of-type span {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.choice-option:last-of-type span {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.choice-option input:checked + span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.choice-option input:focus-visible + span {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* A control turned off with controls.setDisabled() */
+.control:has(:disabled),
+.control-choice:disabled {
+  opacity: 0.5;
+}
+
+.control :disabled,
+.control-choice:disabled .choice-option span {
+  cursor: not-allowed;
+}
+
+/* Pan and zoom views (ui-kit/canvas-view.js) */
+.canvas-view {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.canvas-view.is-dragging {
+  cursor: grabbing;
+}
+
+/* Reduced motion: components take their durations from --motion-duration
+   (tokens.css), which is 0 here. This catch-all covers anything that doesn't,
+   but any class selector outranks it, so don't rely on it. */
+/* The CT-156's look sliders (ct156-look-settings.js), in whichever view's Graphics menu holds them. */
+.ct156-look {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 14rem;
+}
+.ct156-look-row {
+  display: grid;
+  grid-template-columns: 6rem 1fr 3rem;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ct156-look-row output {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ct156-look-reset {
+  justify-self: start;
+}
+
+/* ==========================================================================
+   ui-kit v2 additive primitives (TR-276): 3-rank buttons, zero-specificity
+   pill groups, popovers, ARIA tabs, native <dialog>, and searchable settings.
+   ========================================================================== */
+
+/* 3-rank buttons & semantic accents (screen-layout-and-style) */
+button.ui-btn-compact,
+.button.ui-btn-compact {
+  min-height: 1.625rem;
+  min-width: 1.625rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+button.ui-btn-pfl,
+.button.ui-btn-pfl {
+  border-color: var(--caution);
+  background: var(--pfl-tint);
+  color: var(--text);
+}
+
+button.ui-btn-danger,
+.button.ui-btn-danger {
+  border-color: var(--bad);
+  background: var(--danger-tint);
+  color: var(--text);
+}
+
+button.ui-toggle[aria-pressed='true'],
+.button.ui-toggle[aria-pressed='true'],
+button.ui-btn[aria-expanded='true'],
+.button.ui-btn[aria-expanded='true'] {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--text);
+}
+
+/* Opt-in pill choice style (controls.choice) */
+.control-choice.ui-choice-pill {
+  padding: 2px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-pill);
+  background: var(--glass-input);
+  gap: 2px;
+}
+
+.control-choice.ui-choice-pill .choice-option span,
+.control-choice.ui-choice-pill .choice-option:first-of-type span,
+.control-choice.ui-choice-pill .choice-option:last-of-type span {
+  min-height: 1.625rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.control-choice.ui-choice-pill .choice-option input:checked + span {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--text);
+}
+
+/* Zero-specificity-safe defaults for createPillGroup & hintNodes (ui-kit/camera-bar.js)
+   when using the default ui prefix (custom prefixes emit only ${prefix}-* so existing modules stay untouched). */
+.ui-pill-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-pill);
+  background: var(--glass-surface);
+}
+
+button.ui-pill,
+.ui-pill {
+  min-height: 1.625rem;
+  min-width: 1.75rem;
+  padding: 0.15rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+button.ui-pill:hover:not(:disabled):not([aria-disabled='true']),
+.ui-pill:hover:not(:disabled):not([aria-disabled='true']) {
+  border-color: transparent;
+  color: var(--text);
+}
+
+button.ui-pill[aria-pressed='true'],
+button.ui-pill[aria-checked='true'],
+.ui-pill[aria-pressed='true'],
+.ui-pill[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--text);
+}
+
+.ui-kbd {
+  display: inline-block;
+  padding: 0 0.35rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: 4px;
+  background: var(--glass-input);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+/* Viewport-clamped floating popovers (ui-kit/popover.js) */
+.ui-popover {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - 1rem);
+  border: 1px solid var(--glass-edge-strong);
+  border-radius: var(--radius-lg);
+  background: var(--glass-surface-strong);
+  color: var(--text);
+  box-shadow: var(--shadow-overlay);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  overflow-y: auto;
+  z-index: 60;
+}
+
+/* Accessible single-row ARIA tabs (ui-kit/tabs.js) */
+.ui-tablist {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-1);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--glass-edge);
+}
+
+.ui-tab {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ui-tab:hover:not(:disabled):not([aria-disabled='true']) {
+  border-color: transparent;
+  color: var(--text);
+}
+
+/* Non-color-only active indicator via border-block-end so Forced Colors mode keeps it (WCAG 1.4.1) */
+.ui-tab[aria-selected='true'] {
+  color: var(--text);
+  background: var(--accent-tint);
+}
+
+.ui-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  border-block-end: 3px solid var(--accent);
+}
+
+/* Native <dialog> modal (ui-kit/dialog.js) */
+dialog.ui-dialog {
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: 1px solid var(--glass-edge-strong);
+  border-radius: var(--radius-lg);
+  background: var(--glass-surface-strong);
+  color: var(--text);
+  box-shadow: var(--shadow-overlay);
+  overflow: hidden;
+}
+
+dialog.ui-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.ui-dialog::backdrop {
+  background: rgb(2 6 14 / 0.72);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.ui-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--glass-edge);
+  background: var(--bg-sunken);
+  flex-shrink: 0;
+}
+
+.ui-dialog-title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.ui-dialog-banner {
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--accent);
+  background: var(--accent-tint);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.ui-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+
+.ui-dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--glass-edge);
+  background: var(--bg-sunken);
+  flex-shrink: 0;
+}
+
+/* Opt-in searchable settings menu & modified counter (ui-kit/settings-menu.js) */
+.settings-mod-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.35rem;
+  margin-left: var(--space-2);
+  margin-right: auto;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--glass-edge);
+}
+
+.settings-filter-input {
+  width: 100%;
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius);
+  background: var(--glass-input);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.settings-filter-input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+.settings-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.settings-chip {
+  min-height: 1.625rem;
+  min-width: 1.625rem;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-pill);
+  background: var(--bg-raised);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.settings-chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--text);
+}
+
+.settings-count {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-row {
+  padding: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+
+.settings-row.is-modified {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+
+.settings-row > .control {
+  margin-bottom: var(--space-1);
+}
+
+.settings-row-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.settings-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px dashed var(--glass-edge-strong);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+/* Explicit [hidden] beats display:flex/grid cleanly (screen-layout-and-style) */
+.ui-pill-group[hidden],
+.ui-popover[hidden],
+.ui-tabpanel[hidden],
+.control[hidden],
+.settings-group > [hidden],
+.settings-empty[hidden],
+.settings-group[hidden],
+.settings-mod-badge[hidden],
+.settings-row[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}

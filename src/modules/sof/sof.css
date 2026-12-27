@@ -1,0 +1,3471 @@
+/* The SOF Dashboard's screen (SPEC-sof: The screen). Everything is scoped to the
+   SOF, so nothing here reaches another module. Colours and spacing come from the
+   ui-kit tokens; the flight-category colours below are the only additions, and
+   each is always beside its words (never colour alone). */
+
+[data-module='sof'] {
+  --sof-vfr: var(--good);
+  --sof-mvfr: #6db3ff;
+  --sof-ifr: var(--bad);
+  --sof-lifr: #e08bff;
+}
+
+/* SOF-38: the screen fills the window under the app's header and the footer, so there is no page scroll. The page is the
+   window's height (the app's body is already a column: header, this, footer), and the SOF takes what is left. If a window is
+   too short for the map's smallest size, the screen scrolls inside itself, never the page. */
+body:has(> main[data-module='sof']) {
+  height: 100vh;
+}
+
+main[data-module='sof'] {
+  position: relative; /* so a visually-hidden word inside a scrolled box cannot stretch the page */
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+
+[data-module='sof'] .sof {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 0;
+  max-width: 120rem;
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-3);
+}
+
+/* Drop-downs over the screen (SOF settings, the clocks, the caution list, a wave's boxes): drawn over what is below, never pushing it. */
+[data-module='sof'] .sof-drop-host {
+  position: relative;
+}
+
+[data-module='sof'] .sof-drop {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 20;
+  width: min(30rem, 92vw);
+  max-height: calc(100vh - 11rem);
+  overflow-y: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow);
+}
+
+[data-module='sof'] .sof-drop[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-drop .panel {
+  border: 0;
+  background: transparent;
+}
+
+/* The SOF bar: the DTG, the feed's state in words, and the two buttons. */
+/* The SOF bar, one line: the DTG, the world clocks, the weather feed's state in words, SOF settings and Refresh. */
+[data-module='sof'] .sof-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+[data-module='sof'] .sof-dtg {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* World clocks: in the bar when the window is wide, behind "Clocks" at 1440 px and narrower. */
+[data-module='sof'] .sof-clocks {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+[data-module='sof'] .sof-clocks-btn {
+  display: none;
+}
+
+[data-module='sof'] .sof-clock-list {
+  display: flex;
+  gap: var(--space-4);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-clock-time {
+  color: var(--text);
+  font-weight: 600;
+}
+
+@media (max-width: 1440px) {
+  /* The alternates' count is in the chip's hover words and in its panel; on a narrower window the chip keeps room for its reason. */
+  [data-module='sof'] .sof-chip-alts {
+    display: none;
+  }
+
+  [data-module='sof'] .sof-clocks-btn {
+    display: inline-flex;
+  }
+
+  [data-module='sof'] .sof-clock-list {
+    position: absolute;
+    top: calc(100% + var(--space-1));
+    left: 0;
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg-raised);
+    box-shadow: var(--shadow);
+  }
+
+  [data-module='sof'] .sof-clocks.is-open .sof-clock-list {
+    display: flex;
+  }
+}
+
+[data-module='sof'] .sof-feed {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-feed-label {
+  color: var(--text-muted);
+}
+
+[data-module='sof'] .sof-feed-words {
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-feed.is-ok .sof-feed-symbol {
+  color: var(--good);
+}
+
+[data-module='sof'] .sof-feed.is-bad .sof-feed-words,
+[data-module='sof'] .sof-feed.is-bad .sof-feed-symbol {
+  color: var(--bad);
+}
+
+[data-module='sof'] .sof-feed.is-off .sof-feed-words {
+  color: var(--text-muted);
+}
+
+[data-module='sof'] .sof-bar-actions {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+[data-module='sof'] .sof-refresh[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+/* Every feed failing: its own row, above the cards, which keep the last reports. */
+[data-module='sof'] .sof-alert {
+  flex: none;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  overflow: hidden;
+  border: 1px solid var(--bad);
+  border-left-width: 6px;
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-alert[hidden] {
+  display: none;
+}
+
+/* The one settings menu: a drop-down from the SOF bar, closed until opened. */
+[data-module='sof'] .sof .panel {
+  margin: 0;
+}
+
+[data-module='sof'] .sof-hint {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* The whole SOF picture (the co-author's ruling): the airfield column and the map, the timeline strip and the credits line, in one box, so Full screen can fill the
+   window with all of it. Not full screen, it is just the part of the screen under the bars, as before. */
+[data-module='sof'] .sof-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+}
+
+/* Full screen: the browser's own (:fullscreen), or a fixed layer over the window when the browser refused (the class). */
+[data-module='sof'] .sof-body:fullscreen,
+[data-module='sof'] .sof-body.is-fullscreen {
+  box-sizing: border-box;
+  padding: var(--space-2);
+  background: var(--bg);
+}
+
+[data-module='sof'] .sof-body.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+
+/* The airfield column beside the map (the co-author's ruling): about a tenth of the width, never under 150 px; its rows stack in a column that
+   scrolls inside itself if it must, the map takes the rest of the width and the height that is left; narrow, the map comes first. */
+[data-module='sof'] .sof-main {
+  position: relative;
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: max(150px, 10%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--space-2);
+  min-height: 10rem;
+}
+
+@media (max-width: 62rem) {
+  [data-module='sof'] .sof-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 28rem auto;
+    min-height: 40rem;
+  }
+
+  [data-module='sof'] .sof-map {
+    order: -1;
+  }
+}
+
+/* Airfield rows: one compact row each, punched out; pressing a row opens that airfield's whole card over the screen, beside the column. */
+[data-module='sof'] .sof-cards-host {
+  position: relative;
+  min-height: 0;
+}
+
+[data-module='sof'] .sof-cards-host > .sof-cards {
+  height: 100%;
+}
+
+[data-module='sof'] .sof-cards {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+[data-module='sof'] .sof-card {
+  flex: none;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+[data-module='sof'] .sof-card.level-below {
+  border-left-color: var(--bad);
+}
+
+[data-module='sof'] .sof-card.level-at-limit {
+  border-left-color: var(--caution);
+}
+
+[data-module='sof'] .sof-card.level-within {
+  border-left-color: var(--good);
+}
+
+/* A stale report is never shown as good news: its bar goes grey (below limits stays red). */
+[data-module='sof'] .sof-card.is-stale.level-within,
+[data-module='sof'] .sof-card.is-stale.level-at-limit {
+  border-left-color: var(--text-faint);
+}
+
+[data-module='sof'] .sof-cards > .sof-card {
+  padding: 0;
+}
+
+[data-module='sof'] .sof-card-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  min-height: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: transparent;
+  text-align: left;
+}
+
+[data-module='sof'] .sof-card-row:hover {
+  background: var(--bg-sunken);
+}
+
+[data-module='sof'] .sof-card-row[aria-expanded='true'] {
+  background: var(--bg-sunken);
+}
+
+[data-module='sof'] .sof-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-1);
+}
+
+[data-module='sof'] .sof-row-top .sof-badge {
+  padding: 0 var(--space-1);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+[data-module='sof'] .sof-row-home {
+  color: var(--accent-strong);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-row-mark {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-row-mark.level-below .sof-result-symbol {
+  color: var(--bad);
+}
+
+[data-module='sof'] .sof-row-mark.level-at-limit .sof-result-symbol {
+  color: var(--caution);
+}
+
+[data-module='sof'] .sof-row-mark.level-within .sof-result-symbol {
+  color: var(--good);
+}
+
+/* The full card that opens beside the column, over the map (a drop-down, like the others). */
+/* It opens below the map's bar (Layers, Home, zoom, 3D, Full screen), so those buttons stay pressable while a card is open (2.5rem: the bar's
+   one row and its gap at desktop widths; under 62rem the cards sit below the map). */
+[data-module='sof'] .sof-card-drop {
+  position: absolute;
+  top: 2.5rem;
+  left: calc(100% + var(--space-2));
+  z-index: 30;
+  box-sizing: border-box;
+  width: min(34rem, 80vw);
+  max-height: calc(100% - 2.5rem);
+  overflow-y: auto;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* The hover card (the co-author's ruling): the same panel, shown on hover or focus without a click; a click pins it (the pinned one has an accent outline). */
+[data-module='sof'] .sof-card-drop.is-pinned {
+  border: 1px solid var(--accent);
+}
+
+[data-module='sof'] .sof-card-drop[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-card-drop > .sof-card {
+  padding: var(--space-2) var(--space-3);
+}
+
+[data-module='sof'] .sof-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-1);
+}
+
+[data-module='sof'] .sof-card.is-open .sof-card-head {
+  margin-bottom: var(--space-2);
+}
+
+[data-module='sof'] .sof-card-title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-icao {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-name {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+[data-module='sof'] .sof-badges {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+[data-module='sof'] .sof-badge {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+[data-module='sof'] .sof-role.is-home {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+[data-module='sof'] .cat-vfr {
+  border-color: var(--sof-vfr);
+  color: var(--sof-vfr);
+}
+
+[data-module='sof'] .cat-mvfr {
+  border-color: var(--sof-mvfr);
+  color: var(--sof-mvfr);
+}
+
+[data-module='sof'] .cat-ifr {
+  border-color: var(--sof-ifr);
+  color: var(--sof-ifr);
+}
+
+[data-module='sof'] .cat-lifr {
+  border-color: var(--sof-lifr);
+  color: var(--sof-lifr);
+}
+
+/* A stale METAR's chips keep their words but lose their colour (SPEC-sof: never show a stale one as current). */
+[data-module='sof'] .sof-badge.is-stale {
+  border-color: var(--border-strong);
+  color: var(--text-muted);
+}
+
+/* The card's short lines (SOF-38): the label, then the report's own words in one line, cut with an ellipsis when long (all of
+   it is in Full brief). On a short window (1366 x 768 and the like) they wait behind Full brief, and the card is its header
+   and its result. */
+[data-module='sof'] .sof-card-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-bottom: var(--space-1);
+}
+
+[data-module='sof'] .sof-line {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-line-label {
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-line-flag {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-line-raw {
+  font-family: var(--font-mono);
+}
+
+[data-module='sof'] .sof-line-raw.is-stale {
+  color: var(--text-faint);
+}
+
+[data-module='sof'] .sof-line.is-bad .sof-line-raw {
+  color: var(--bad);
+  font-family: var(--font);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-line.is-ok .sof-line-raw {
+  color: var(--text-muted);
+  font-family: var(--font);
+}
+
+[data-module='sof'] .sof-limits {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-report {
+  margin-bottom: var(--space-3);
+}
+
+[data-module='sof'] .sof-report-title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
+}
+
+[data-module='sof'] .sof-source {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+/* The report as issued, as text, in a fixed-width face so it reads like the report. */
+[data-module='sof'] .sof-raw {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* A stale report is greyed, and its words say STALE beside it. */
+[data-module='sof'] .sof-report.is-stale .sof-raw {
+  color: var(--text-faint);
+}
+
+/* The words behind a limit or caution. Colour, weight and a line style say the level, and the hidden prefix says it in words,
+   so a mark is never colour alone. <mark>'s own yellow is removed. */
+[data-module='sof'] .sof-mark {
+  padding: 0 0.15em;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+[data-module='sof'] .sof-mark.is-below {
+  color: var(--bad);
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+}
+
+[data-module='sof'] .sof-mark.is-at-limit {
+  color: var(--caution);
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+}
+
+[data-module='sof'] .sof-mark.is-caution {
+  color: var(--caution);
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+}
+
+/* A stale report's marks follow its greying: never bright. The underline still says which kind. */
+[data-module='sof'] .sof-report.is-stale .sof-mark,
+[data-module='sof'] .sof-banner-line.is-stale .sof-mark {
+  color: var(--text-faint);
+}
+
+/* The level in words, for a screen reader: generated content, so it is not part of the report's text and is never copied
+   or selected. Visually hidden like .visually-hidden. The words match marks.js's LEVEL_WORDS. */
+[data-module='sof'] .sof-report .sof-mark::before {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-report .sof-mark.is-below::before {
+  content: 'below limits: ';
+}
+
+[data-module='sof'] .sof-report .sof-mark.is-at-limit::before {
+  content: 'at the limit: ';
+}
+
+[data-module='sof'] .sof-report .sof-mark.is-caution::before {
+  content: 'caution: ';
+}
+
+[data-module='sof'] .sof-banner-words {
+  flex: 1 1 100%;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+[data-module='sof'] .sof-note {
+  margin: 0 0 var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-module='sof'] .sof-note.is-bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-note.is-info {
+  color: var(--text-muted);
+}
+
+/* The row's NOTAM chip (the co-author's ruling): a small red "⚠ RWY CLSD" for a critical NOTAM, a grey "NOTAMs ?" when they cannot be read. Words, never colour alone. */
+[data-module='sof'] .sof-row-notam {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-row-notam.is-critical {
+  color: var(--bad);
+}
+
+[data-module='sof'] .sof-row-notam.is-unknown {
+  color: var(--text-faint);
+  font-weight: 400;
+}
+
+/* The crosswind chip in the narrow row (SOF-43): "XW 18 ⚠" when the favoured runway is amber or red; words and the sign, never colour alone. */
+[data-module='sof'] .sof-row-xw {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-row-xw.is-amber {
+  color: var(--caution);
+}
+
+[data-module='sof'] .sof-row-xw.is-red {
+  color: var(--bad);
+}
+
+/* The Runways table in the full card (SOF-43): one row per runway end, amber or red with ⚠ and words when over a level, the favoured end marked. */
+[data-module='sof'] .sof-runways {
+  margin: var(--space-2) 0 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+[data-module='sof'] .sof-xw-wind,
+[data-module='sof'] .sof-xw-levels {
+  margin: 0 0 var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-xw-levels {
+  margin: var(--space-1) 0 0;
+  color: var(--text-faint);
+}
+
+[data-module='sof'] .sof-xw-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-xw-table th,
+[data-module='sof'] .sof-xw-table td {
+  padding: 1px var(--space-1);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-module='sof'] .sof-xw-table thead th {
+  color: var(--text-faint);
+  font-weight: 400;
+}
+
+[data-module='sof'] .sof-xw-name {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-xw-row.is-favoured {
+  background: rgb(80 160 255 / 0.12);
+}
+
+[data-module='sof'] .sof-xw-favoured {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-xw-level {
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-xw-level.is-amber {
+  color: var(--caution);
+}
+
+[data-module='sof'] .sof-xw-level.is-red {
+  color: var(--bad);
+}
+
+/* A USAF base's solo note (over the T-6A solo limit, the co-author's ruling): a note, quieter than amber. */
+[data-module='sof'] .sof-xw-level.is-solo {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* NOTAMs under the weather in the full card: a critical one is large and red, with the ⚠ and words; the rest are plain small text. */
+[data-module='sof'] .sof-notams {
+  margin: var(--space-2) 0 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+[data-module='sof'] .sof-notam {
+  margin: 0 0 var(--space-2);
+}
+
+[data-module='sof'] .sof-notam.is-critical {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--bad);
+  border-left-width: 6px;
+  border-radius: var(--radius);
+  background: rgb(255 107 107 / 0.1);
+}
+
+[data-module='sof'] .sof-notam-head {
+  margin: 0;
+  color: var(--bad);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+[data-module='sof'] .sof-notam-head .sof-notam-meta {
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+[data-module='sof'] .sof-notam-body {
+  max-height: 10em;
+  margin: var(--space-1) 0 0;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+[data-module='sof'] .sof-notam-line {
+  max-height: 8em; /* a long NOTAM (a whole list of approach minima) scrolls inside itself; the raw text is below it */
+  margin: 0;
+  overflow-y: auto;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-module='sof'] .sof-notam-meta {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+}
+
+[data-module='sof'] .sof-notam-raw summary {
+  color: var(--text-faint);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+[data-module='sof'] .sof-notam-raw .sof-raw {
+  margin: var(--space-1) 0 0;
+  white-space: pre-wrap;
+  color: var(--text-muted);
+}
+
+[data-module='sof'] .sof-notam-none {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-notam-unavailable {
+  margin: 0;
+  color: var(--caution);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* SIGMETs, AIRMETs and PIREPs within 100 NM, after the NOTAMs (the co-author's ruling): one short line each; a SIGMET for severe icing, severe turbulence or
+   thunderstorms over the field is amber with ⚠ and words (colour never alone). */
+[data-module='sof'] .sof-wxalerts {
+  margin: var(--space-2) 0 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+[data-module='sof'] .sof-wxalert-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-module='sof'] .sof-wxalert {
+  margin: 0 0 var(--space-1);
+}
+
+[data-module='sof'] .sof-wxalert.is-warn {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--caution);
+  border-left-width: 6px;
+  border-radius: var(--radius);
+  background: rgb(245 197 66 / 0.1);
+}
+
+[data-module='sof'] .sof-wxalert-line {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-module='sof'] .sof-wxalert.is-warn .sof-wxalert-line {
+  color: var(--text);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-wxalert-kind {
+  color: var(--text);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-wxalert-flag {
+  color: var(--caution);
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-wxalert-note {
+  color: var(--text-faint);
+}
+
+[data-module='sof'] .sof-result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+[data-module='sof'] .sof-card.is-open .sof-result-row {
+  margin-bottom: var(--space-2);
+}
+
+[data-module='sof'] .sof-result {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+[data-module='sof'] .sof-card.is-open .sof-result {
+  font-size: var(--text-md);
+}
+
+[data-module='sof'] .sof-card-more {
+  flex: none;
+  min-height: 1.75rem;
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-result.level-below .sof-result-symbol {
+  color: var(--bad);
+}
+
+[data-module='sof'] .sof-result.level-at-limit .sof-result-symbol {
+  color: var(--caution);
+}
+
+[data-module='sof'] .sof-result.level-within .sof-result-symbol {
+  color: var(--good);
+}
+
+[data-module='sof'] .sof-caution {
+  margin: 0 0 var(--space-1);
+  color: var(--caution);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* The credits: one line at the bottom, "Not for flight planning" first; Sources opens every credit in full, over the screen. */
+[data-module='sof'] .sof-credits-row {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+[data-module='sof'] .sof-credits,
+[data-module='sof'] .sof-credits-row .sof-map-credits {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-sources,
+[data-module='sof'] .sof-tl-key,
+[data-module='sof'] .sof-map-legend {
+  position: relative;
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-sources summary,
+[data-module='sof'] .sof-tl-key summary,
+[data-module='sof'] .sof-map-legend summary {
+  cursor: pointer;
+}
+
+/* A note that opens over the screen, above its line, never pushing anything. */
+[data-module='sof'] .sof-sources-body,
+[data-module='sof'] .sof-tl-legend,
+[data-module='sof'] .sof-map-legend-body {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-1));
+  z-index: 20;
+  box-sizing: border-box;
+  width: min(40rem, 92vw);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Sources is first on its line and opens toward the right, over the cards, so it does not cover the map's key. */
+[data-module='sof'] .sof-sources-body {
+  right: auto;
+  left: 0;
+  width: min(44rem, 60vw);
+}
+
+[data-module='sof'] .sof-sources-body p {
+  margin: 0 0 var(--space-2);
+}
+
+[data-module='sof'] .sof-sources-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* The map (SPEC-sof: Map) fills the height that is left (SOF-38): its controls on top, the canvas taking the rest, a one-line status under it. */
+
+[data-module='sof'] .sof-map-bar {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+[data-module='sof'] .sof-map-bar button {
+  min-height: 2rem;
+  padding-top: var(--space-1);
+  padding-bottom: var(--space-1);
+}
+
+[data-module='sof'] .sof-map-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Selects in the map bar and menu look like the ui-kit's .control selects: the browser's own white would put light text on white. */
+[data-module='sof'] .sof-map-field select,
+[data-module='sof'] .sof-layers-panel select {
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+  color: var(--text);
+}
+
+[data-module='sof'] .sof-map-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+}
+
+[data-module='sof'] .sof-map-btn[hidden],
+[data-module='sof'] .sof-layers-traffic[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-map-zoom {
+  min-width: 2.5rem;
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-map {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: 0;
+}
+
+[data-module='sof'] .sof-map-stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 6rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+}
+
+[data-module='sof'] .sof-map-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+[data-module='sof'] .sof-map-canvas[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-map-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+/*
+ * The Layers menu sits over the top left of the map, and scrolls inside itself when the map is short. In the page it is inside the
+ * bar, straight after its button (so Tab reaches it from the button); it is placed from the bar's bottom edge, past the row gap and
+ * the map's border, so it is inside the map's top left corner. It is as tall as the window allows and scrolls inside itself.
+ */
+[data-module='sof'] .sof-layers-panel {
+  position: absolute;
+  top: calc(100% + var(--space-1) + 1px);
+  left: calc(var(--space-2) + 1px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: min(22rem, calc(100% - 2 * var(--space-2)));
+  max-height: max(12rem, calc(100vh - 16rem));
+  overflow-y: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow);
+}
+
+[data-module='sof'] .sof-layers-panel[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-layers-panel fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+[data-module='sof'] .sof-layers-panel legend,
+[data-module='sof'] .sof-layers-title {
+  margin-bottom: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-layer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+[data-module='sof'] .sof-layer-slider label:first-child {
+  flex: 1 1 8rem;
+}
+
+[data-module='sof'] .sof-layer-slider input[type='range'] {
+  flex: 1 1 6rem;
+  min-width: 0;
+}
+
+[data-module='sof'] .sof-layer-value {
+  min-width: 3ch;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  text-align: right;
+}
+
+/* Hover and keyboard facts for a dot or an aircraft */
+[data-module='sof'] .sof-map-tip {
+  position: absolute;
+  z-index: 1;
+  max-width: 16rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  font-size: var(--text-sm);
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+
+[data-module='sof'] .sof-map-tip[hidden] {
+  display: none;
+}
+
+/* Top centre of the map, clear of the desk box (top left) and the 3D controls column (right). */
+[data-module='sof'] .sof-map-message {
+  position: absolute;
+  top: var(--space-2);
+  left: 50%;
+  z-index: 1;
+  max-width: 40%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--bad);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-map-message[hidden] {
+  display: none;
+}
+
+/* What each map feed says about itself, in words and a symbol */
+/* The line under the map: what each map feed says about itself, in words and a symbol; one line, all of it on hover. */
+[data-module='sof'] .sof-map-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 1.5rem;
+}
+
+[data-module='sof'] .sof-map-status {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  list-style: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-map-feed {
+  display: inline;
+  margin-right: var(--space-4);
+}
+
+[data-module='sof'] .sof-map-feed.is-ok .sof-map-feed-symbol {
+  color: var(--good);
+}
+
+[data-module='sof'] .sof-map-feed.is-bad {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-map-feed.is-off {
+  color: var(--text-muted);
+}
+
+/* Airspace log count (information only, never a caution): amber, with the warning symbol and the words beside it. */
+[data-module='sof'] .sof-map-feed.is-caution {
+  color: var(--caution);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-map-credits,
+[data-module='sof'] .sof-map-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* The map key: closed to begin with, one word on the line under the map; it opens over the map (see the notes above). */
+[data-module='sof'] .sof-map-legend[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-map-legend-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(34rem, 92vw);
+}
+
+[data-module='sof'] .sof-legend-item p {
+  margin: 0 0 var(--space-1);
+}
+
+[data-module='sof'] .sof-legend-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+[data-module='sof'] .sof-legend-row p {
+  margin: 0;
+}
+
+[data-module='sof'] .sof-legend-bar {
+  height: 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+}
+
+[data-module='sof'] .sof-legend-ticks {
+  position: relative;
+  height: 1.25rem;
+  margin-top: 2px;
+}
+
+[data-module='sof'] .sof-legend-ticks span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-legend-ticks .is-first {
+  transform: none;
+}
+
+[data-module='sof'] .sof-legend-ticks .is-last {
+  transform: translateX(-100%);
+}
+
+/* The lightning mark: bright yellow with a dark outline, as the map draws it (map-lightning.js LIGHTNING_MARK). */
+[data-module='sof'] .sof-legend-lightning {
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  background: rgb(255, 232, 0);
+  border: 2px solid rgb(16, 16, 16);
+  outline: 1px solid var(--border-strong);
+}
+
+/* NOAA's lightning strike (SOF-71): a yellow cross on a dark outline, as the map draws it (map-draw.js drawStrikes, map-lightning.js LIGHTNING_MARK's colours). */
+[data-module='sof'] .sof-legend-strike {
+  flex: none;
+  position: relative;
+  width: 0.9rem;
+  height: 0.9rem;
+  background:
+    linear-gradient(rgb(255, 232, 0), rgb(255, 232, 0)) center / 2px 100% no-repeat,
+    linear-gradient(rgb(255, 232, 0), rgb(255, 232, 0)) center / 100% 2px no-repeat,
+    linear-gradient(rgb(16, 16, 16), rgb(16, 16, 16)) center / 6px 100% no-repeat,
+    linear-gradient(rgb(16, 16, 16), rgb(16, 16, 16)) center / 100% 6px no-repeat;
+}
+
+/* The new-caution banner (SOF-38): one line (the lead caution, "+N more", Show all, Acknowledge). Show all drops the whole list over the
+   screen, never pushing it down. With no caution it is not there, and takes no room. */
+[data-module='sof'] .sof-banner {
+  position: relative;
+  flex: none;
+  border: 1px solid var(--caution);
+  border-left-width: 6px;
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+}
+
+[data-module='sof'] .sof-banner-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 2.5rem;
+  padding: var(--space-1) var(--space-3);
+}
+
+[data-module='sof'] .sof-banner-lead {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-banner-lead.is-stale {
+  color: var(--text-muted);
+}
+
+[data-module='sof'] .sof-banner-lead-symbol.is-below {
+  color: var(--bad);
+}
+
+[data-module='sof'] .sof-banner-lead-symbol.is-caution {
+  color: var(--caution);
+}
+
+[data-module='sof'] .sof-banner-more {
+  flex: none;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-banner-strip button {
+  flex: none;
+  min-height: 2rem;
+  padding-top: var(--space-1);
+  padding-bottom: var(--space-1);
+}
+
+[data-module='sof'] .sof-banner-drop {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  left: 0;
+  z-index: 20;
+  max-height: min(60vh, 30rem);
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--caution);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow);
+}
+
+[data-module='sof'] .sof-banner-drop[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-banner[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-banner-title {
+  flex: none;
+  margin: 0;
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-banner-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-module='sof'] .sof-banner-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+[data-module='sof'] .sof-banner-text {
+  flex: 1 1 20rem;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+[data-module='sof'] .sof-banner-line.is-below .sof-banner-symbol {
+  color: var(--bad);
+}
+
+[data-module='sof'] .sof-banner-line.is-caution .sof-banner-symbol {
+  color: var(--caution);
+}
+
+[data-module='sof'] .sof-banner-actions {
+  margin: var(--space-3) 0 0;
+}
+
+[data-module='sof'] .sof-banner-actions:has(.sof-banner-all[hidden]) {
+  display: none;
+}
+
+/* Waves (SOF-38): in the timeline's header, a chip for each wave with its call in words; a chip opens that wave's boxes and its
+   hits in a panel over the screen. Every call is words and a symbol. */
+[data-module='sof'] .sof-waves {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+}
+
+[data-module='sof'] .sof-waves-title {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+[data-module='sof'] .sof-day {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-waves-zone {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-wave-chips {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+
+[data-module='sof'] .sof-waves-problem {
+  margin: var(--space-2) 0;
+  color: var(--bad);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-waves-problem[hidden],
+[data-module='sof'] .sof-waves-empty[hidden],
+[data-module='sof'] .sof-wave-limit[hidden],
+[data-module='sof'] .sof-wave[hidden],
+[data-module='sof'] .sof-wave-chip[hidden],
+[data-module='sof'] .sof-wave-detail[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-waves-empty {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-wave-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-module='sof'] .sof-wave {
+  padding-bottom: var(--space-2);
+}
+
+[data-module='sof'] .sof-wave-pop {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  left: 0;
+  z-index: 20;
+  max-height: min(65vh, 34rem);
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow);
+}
+
+[data-module='sof'] .sof-wave-pop[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-wave-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+[data-module='sof'] .sof-wave-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+[data-module='sof'] .sof-wave-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+[data-module='sof'] .sof-wave-label {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-wave-name {
+  width: 6rem;
+}
+
+[data-module='sof'] .sof-wave-note {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Empty, it takes no room but stays in the page: the note is a live region, and one that is hidden does not speak. */
+[data-module='sof'] .sof-wave-note:empty {
+  margin: 0;
+}
+
+[data-module='sof'] .sof-wave-note.is-problem {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-wave-chip {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  min-width: 15rem;
+  max-width: 42rem;
+  min-height: 2rem;
+  overflow: hidden;
+  padding: 2px var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-left-width: 6px;
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  text-align: left;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-wave-chip[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-wave-chip.is-required {
+  border-left-color: var(--bad);
+}
+
+[data-module='sof'] .sof-wave-chip.is-at-limit {
+  border-left-color: var(--caution);
+}
+
+[data-module='sof'] .sof-wave-chip.is-ok {
+  border-left-color: var(--good);
+}
+
+[data-module='sof'] .sof-wave-chip.is-selected {
+  background: var(--bg-sunken);
+  border-color: var(--accent);
+}
+
+[data-module='sof'] .sof-chip-title {
+  flex: none;
+  font-weight: 700;
+}
+
+/* The call is the last thing to be cut: the reason (and the alternates' count) give way first. */
+[data-module='sof'] .sof-chip-call {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+[data-module='sof'] .sof-chip-reason,
+[data-module='sof'] .sof-chip-alts {
+  color: var(--text-muted);
+}
+
+[data-module='sof'] .sof-chip-reason {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-module='sof'] .sof-chip-alts {
+  flex: none;
+}
+
+[data-module='sof'] .sof-chip-reason[hidden],
+[data-module='sof'] .sof-chip-alts[hidden] {
+  display: none;
+}
+
+
+[data-module='sof'] .sof-wave-add[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[data-module='sof'] .sof-wave-limit {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* The list of hits for the selected wave. */
+[data-module='sof'] .sof-wave-detail {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+[data-module='sof'] .sof-detail-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-md);
+}
+
+[data-module='sof'] .sof-detail-home,
+[data-module='sof'] .sof-detail-alts-title {
+  margin: 0 0 var(--space-1);
+}
+
+[data-module='sof'] .sof-hit-list,
+[data-module='sof'] .sof-alt-list {
+  margin: 0 0 var(--space-2);
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-module='sof'] .sof-alt-list {
+  padding-left: 0;
+  list-style: none;
+}
+
+[data-module='sof'] .sof-alt-list .sof-hit-list {
+  margin-top: var(--space-1);
+}
+
+[data-module='sof'] .is-required .sof-detail-symbol,
+[data-module='sof'] .is-below .sof-detail-symbol {
+  color: var(--bad);
+}
+
+[data-module='sof'] .is-at-limit .sof-detail-symbol {
+  color: var(--caution);
+}
+
+[data-module='sof'] .is-ok .sof-detail-symbol,
+[data-module='sof'] .is-ok .sof-chip-symbol {
+  color: var(--good);
+}
+
+[data-module='sof'] .is-required .sof-chip-symbol,
+[data-module='sof'] .is-below .sof-chip-symbol {
+  color: var(--bad);
+}
+
+/* An alternate card's result for the selected wave. */
+[data-module='sof'] .sof-wave-result {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-module='sof'] .sof-wave-result-label {
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-wave-result.is-below .sof-result-symbol {
+  color: var(--bad);
+}
+
+[data-module='sof'] .sof-wave-result.is-ok .sof-result-symbol {
+  color: var(--good);
+}
+
+[data-module='sof'] .sof-wave-result.is-at-limit .sof-result-symbol {
+  color: var(--caution);
+}
+
+/* The 24-hour timeline. Every piece carries its NATO colour state in words as well as colour; a piece
+   below the limits is hatched and says "below". The label sits on its own dark chip, so it reads on any colour. */
+[data-module='sof'] {
+  --sof-nato-blu: #4f9be0;
+  --sof-nato-wht: #dfe9ef;
+  --sof-nato-grn: #2f9e6b;
+  --sof-nato-ylo1: #d6b232;
+  --sof-nato-ylo2: #e08f1f;
+  --sof-nato-amb: #e2632a;
+  --sof-nato-red: #d64545;
+  --sof-nato-unk: #6f8e9d;
+  --sof-tl-label-w: 6.5rem;
+  --sof-tl-end-gap: 1.5rem;
+  --sof-tl-lane-h: 1.75rem;
+}
+
+/* Across the full width, always open (SOF-38). Its header holds the title and the waves; its picture scrolls inside itself if there
+   are many airfields, never the page. */
+[data-module='sof'] .sof-timeline {
+  position: relative;
+  flex: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+[data-module='sof'] .sof-tl-head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+}
+
+[data-module='sof'] .sof-tl-title {
+  flex: none;
+  margin: 0;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-tl-scroll {
+  max-height: 40vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+[data-module='sof'] .sof-tl-problem {
+  margin: 0 0 var(--space-2);
+  color: var(--bad);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-tl-problem[hidden],
+[data-module='sof'] .sof-tl-waves[hidden] {
+  display: none;
+}
+
+/* The right edge is kept clear, so a mark's label at the end of the day stays inside the panel. */
+[data-module='sof'] .sof-tl-axis-row,
+[data-module='sof'] .sof-tl-row {
+  display: grid;
+  grid-template-columns: var(--sof-tl-label-w) minmax(0, 1fr);
+  align-items: center;
+  padding-right: var(--sof-tl-end-gap);
+}
+
+[data-module='sof'] .sof-tl-axis-label,
+[data-module='sof'] .sof-tl-label {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-map-note[hidden] {
+  display: none;
+}
+
+/* The ADS-B Exchange view takes the map's place */
+[data-module='sof'] .sof-adsbx {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+[data-module='sof'] .sof-adsbx[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-adsbx-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: var(--bg-sunken);
+}
+
+[data-module='sof'] .sof-adsbx-note {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  background: var(--bg-raised);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-adsbx.is-slow .sof-adsbx-note {
+  color: var(--text);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-relay-input {
+  width: 100%;
+  max-width: 24rem;
+}
+
+[data-module='sof'] .sof-tl-icao {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-tl-ticks {
+  position: relative;
+  height: 1.25rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-tl-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-tl-tick.is-first {
+  transform: none;
+}
+
+[data-module='sof'] .sof-tl-tick.is-last {
+  transform: translateX(-100%);
+}
+
+[data-module='sof'] .sof-tl-day {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-tl-rows {
+  position: relative;
+  margin-top: 1.2rem; /* room for the wave names above the bands */
+  padding-bottom: 1.2rem; /* and for the landing and now labels below them */
+}
+
+[data-module='sof'] .sof-tl-row {
+  margin-bottom: var(--space-1);
+}
+
+[data-module='sof'] .sof-tl-track {
+  position: relative;
+  height: calc(var(--lanes) * var(--sof-tl-lane-h));
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-sunken);
+}
+
+/* Where the forecast covers the day; outside it there is no forecast. */
+[data-module='sof'] .sof-tl-cover {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--bg-raised);
+}
+
+[data-module='sof'] .sof-tl-words {
+  position: absolute;
+  inset: 0 auto 0 var(--space-2);
+  display: flex;
+  align-items: center;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-tl-piece {
+  position: absolute;
+  top: calc(var(--lane) * var(--sof-tl-lane-h) + 1px);
+  height: calc(var(--sof-tl-lane-h) - 2px);
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 2px;
+  overflow: hidden;
+  border: 1px solid rgb(0 0 0 / 0.55);
+  border-radius: 3px;
+  background-color: var(--sof-nato-unk);
+}
+
+[data-module='sof'] .sof-tl-piece.lane-over {
+  height: calc(var(--sof-tl-lane-h) - 4px);
+  top: calc(var(--lane) * var(--sof-tl-lane-h) + 2px);
+  border-style: dashed;
+  border-color: rgb(255 255 255 / 0.8);
+}
+
+[data-module='sof'] .nato-blu {
+  background-color: var(--sof-nato-blu);
+}
+
+[data-module='sof'] .nato-wht {
+  background-color: var(--sof-nato-wht);
+}
+
+[data-module='sof'] .nato-grn {
+  background-color: var(--sof-nato-grn);
+}
+
+[data-module='sof'] .nato-ylo1 {
+  background-color: var(--sof-nato-ylo1);
+}
+
+[data-module='sof'] .nato-ylo2 {
+  background-color: var(--sof-nato-ylo2);
+}
+
+[data-module='sof'] .nato-amb {
+  background-color: var(--sof-nato-amb);
+}
+
+[data-module='sof'] .nato-red {
+  background-color: var(--sof-nato-red);
+}
+
+/* Below the limits: a diagonal hatch over the colour, beside the word "below" in the label. */
+[data-module='sof'] .sof-tl-piece.is-hatched {
+  background-image: repeating-linear-gradient(135deg, rgb(0 0 0 / 0.55) 0 3px, transparent 3px 8px);
+}
+
+/* A PROB piece wx did not check against landing minima: dotted, and its label says unchecked. */
+[data-module='sof'] .sof-tl-piece.is-unchecked {
+  outline: 2px dotted var(--text);
+  outline-offset: -3px;
+}
+
+[data-module='sof'] .sof-tl-piece.is-cut-start {
+  border-left-width: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+[data-module='sof'] .sof-tl-piece.is-cut-end {
+  border-right-width: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+[data-module='sof'] .sof-tl-piece-label {
+  margin-left: 2px;
+  padding: 0 4px;
+  border-radius: 2px;
+  background: rgb(3 8 13 / 0.82);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  white-space: nowrap;
+  /* Never wider than its piece: a short piece cuts the end of the label (the full words are on the card). */
+  display: block;
+  box-sizing: border-box;
+  max-width: calc(100% - 2px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-module='sof'] .sof-tl-piece:focus-visible {
+  z-index: 2;
+}
+
+[data-module='sof'] .sof-tl-metar {
+  position: absolute;
+  top: -2px;
+  z-index: 1;
+  transform: translateX(-50%);
+  color: var(--text);
+  font-size: 0.9rem;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+
+/* Over every row: wave bands with landing marks, and the now line. They never take the pointer. */
+[data-module='sof'] .sof-tl-overlay {
+  position: absolute;
+  inset: 0 var(--sof-tl-end-gap) 1.2rem var(--sof-tl-label-w);
+  pointer-events: none;
+}
+
+[data-module='sof'] .sof-tl-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-right: 2px solid var(--accent);
+  border-left: 2px solid var(--accent);
+  background: rgb(66 191 233 / 0.14);
+}
+
+[data-module='sof'] .sof-tl-band.is-cut-start {
+  border-left-width: 0;
+}
+
+[data-module='sof'] .sof-tl-band.is-cut-end {
+  border-right-width: 0;
+}
+
+[data-module='sof'] .sof-tl-band-label,
+[data-module='sof'] .sof-tl-mark-label,
+[data-module='sof'] .sof-tl-now-label {
+  position: absolute;
+  top: -1.1rem;
+  padding: 0 2px;
+  background: var(--bg-raised);
+  color: var(--accent-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-tl-band-label {
+  left: 0;
+}
+
+[data-module='sof'] .sof-tl-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed var(--accent-strong);
+}
+
+[data-module='sof'] .sof-tl-mark-label {
+  left: 2px;
+  top: auto;
+  bottom: -1.1rem;
+}
+
+[data-module='sof'] .sof-tl-now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid var(--focus);
+}
+
+[data-module='sof'] .sof-tl-now[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-tl-now-label {
+  left: 2px;
+  top: auto;
+  bottom: -1.1rem;
+  color: var(--focus);
+}
+
+/* The foot of the timeline: the hover words for a piece on one line (all of them are on hover, on focus and to a screen reader),
+   and the key, which opens over the screen. */
+[data-module='sof'] .sof-tl-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+[data-module='sof'] .sof-tl-info {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding: 2px var(--space-3);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-tl-legend {
+  margin: 0;
+}
+
+/* A short window (1366 x 768 and the like): lanes a little lower, so the map keeps its height. */
+@media (max-height: 800px) {
+  [data-module='sof'] {
+    --sof-tl-lane-h: 1.4rem;
+  }
+
+  [data-module='sof'] .sof-tl-piece-label {
+    line-height: 1rem;
+  }
+
+  [data-module='sof'] .sof-tl-scroll {
+    max-height: 34vh;
+  }
+
+  /* Short windows: less room kept round the bands for their labels, so the map keeps more height. */
+  [data-module='sof'] .sof-tl-rows {
+    margin-top: 0.9rem;
+    padding-bottom: 0.9rem;
+  }
+}
+
+/*
+ * The 3D view of the weather (SOF-39) takes the map's place, as the ADS-B Exchange view does. The labels are words over the picture:
+ * a pin says its airfield and category (never colour alone), a deck says its cover and base, and the colours are only a second cue.
+ * The labels stay readable on any ground, so they carry their own dark backing.
+ */
+[data-module='sof'] .sof-3d {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg-sunken);
+}
+
+/* The 3D view is the map on the left and its controls column on the right (the co-author's ruling).
+   The stage holds the picture and what is read on it (labels, tags, the airspace log, the tour caption, the credit); the column holds every control. */
+[data-module='sof'] .sof-3d:not([hidden]) {
+  display: flex;
+}
+
+[data-module='sof'] .sof-3d-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+[data-module='sof'] .sof-3d-rail {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: min(24rem, 40%);
+  overflow-y: auto;
+  padding: var(--space-1);
+  border-left: 1px solid var(--border-strong);
+  background: var(--bg-sunken);
+}
+
+/* A narrow window: the column goes under the map, and scrolls. */
+@media (max-width: 760px) {
+  [data-module='sof'] .sof-3d:not([hidden]) {
+    flex-direction: column;
+  }
+
+  [data-module='sof'] .sof-3d-rail {
+    width: auto;
+    max-height: 45%;
+    border-top: 1px solid var(--border-strong);
+    border-left: 0;
+  }
+}
+
+[data-module='sof'] .sof-3d[hidden],
+[data-module='sof'] .sof-3d-note[hidden],
+[data-module='sof'] .sof-3d-tag[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-3d-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+[data-module='sof'] .sof-3d-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+[data-module='sof'] .sof-3d-labels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+[data-module='sof'] .sof-3d-labels > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-3d-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  background: rgb(5 10 18 / 0.85);
+  color: #e3eef5;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+[data-module='sof'] .sof-3d-pin[data-key='VFR'] {
+  border-left-color: var(--sof-vfr);
+}
+
+[data-module='sof'] .sof-3d-pin[data-key='MVFR'] {
+  border-left-color: var(--sof-mvfr);
+}
+
+[data-module='sof'] .sof-3d-pin[data-key='IFR'] {
+  border-left-color: var(--sof-ifr);
+}
+
+[data-module='sof'] .sof-3d-pin[data-key='LIFR'] {
+  border-left-color: var(--sof-lifr);
+}
+
+[data-module='sof'] .sof-3d-pin[data-key='none'] {
+  border-left-color: var(--text-muted);
+}
+
+[data-module='sof'] .sof-3d-pin[aria-pressed='true'] {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 1px var(--accent-strong);
+}
+
+[data-module='sof'] .sof-3d-pin-main {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-3d-pin-extra {
+  color: #b8cfdb;
+}
+
+[data-module='sof'] .sof-3d-town-label,
+[data-module='sof'] .sof-3d-deck-label,
+[data-module='sof'] .sof-3d-ring-label {
+  padding: 0 var(--space-1);
+  border-radius: 3px;
+  background: rgb(5 10 18 / 0.75);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-3d-deck-label {
+  color: #f2f7fb;
+}
+
+[data-module='sof'] .sof-3d-ring-label {
+  color: var(--accent-strong);
+}
+
+[data-module='sof'] .sof-3d-town-label {
+  color: #dfe7ec;
+}
+
+[data-module='sof'] .sof-3d-town-label[hidden] {
+  display: none;
+}
+
+/* The approach fixes' words (the co-author's ruling): "ALAMO FAF 2,200+", small, as the traffic tags are; they never take the pointer (a path's words come with the pointer near its line). */
+[data-module='sof'] .sof-3d-appr-label {
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgb(5 10 18 / 0.7);
+  color: #d9fff4;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-3d-appr-label[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-3d-appr-field {
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+/* An approach with weather in its corridor reads in the caution colour, with its words saying what and where (never colour alone). */
+[data-module='sof'] .sof-3d-appr-hit {
+  color: var(--caution, #f5c542);
+}
+
+[data-module='sof'] .sof-3d-corner,
+[data-module='sof'] .sof-3d-outside,
+[data-module='sof'] .sof-3d-credit,
+[data-module='sof'] .sof-3d-note,
+[data-module='sof'] .sof-3d-tag {
+  position: absolute;
+  margin: 0;
+  border-radius: var(--radius);
+  background: rgb(5 10 18 / 0.85);
+  color: #e3eef5;
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-3d-corner {
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: 2px var(--space-2);
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-3d-outside {
+  top: calc(var(--space-2) + 2.5rem); /* under the tour caption */
+  right: var(--space-2);
+  max-width: 16rem;
+  padding: 2px var(--space-2);
+}
+
+[data-module='sof'] .sof-3d-outside[hidden] {
+  display: none;
+}
+
+/* The head of the controls column (the co-author's ruling; off the map, the co-author's ruling): Orbit, Tour and Full screen beside "Heights x5". They are the one "on" look
+   and the same size as the other toggles. */
+[data-module='sof'] .sof-3d-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+[data-module='sof'] .sof-3d-tools .sof-3d-corner {
+  position: static;
+}
+
+/* How to move the camera (the co-author's ruling): a quiet line on its own row under the buttons. */
+[data-module='sof'] .sof-3d-tools .sof-3d-hint {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0 var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-3d-tools .sof-3d-hint[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-3d-tools .sof-3d-toggle {
+  background: rgb(5 10 18 / 0.85);
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-3d-tools .sof-3d-toggle[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: rgb(31 78 98 / 0.95);
+}
+
+/* The Tour (the co-author's ruling): what the camera is showing and when it moves on, in the top right under the buttons; the T-6 it follows has its tag outlined. */
+[data-module='sof'] .sof-3d-tour-caption {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 3;
+  margin: 0;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: rgb(5 10 18 / 0.85);
+  color: #e3eef5;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+[data-module='sof'] .sof-3d-tour-caption[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-3d-tour-next {
+  color: #b8cfdb;
+  font-weight: 400;
+}
+
+[data-module='sof'] .sof-3d-actag.is-tour {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 1px;
+}
+
+/* The bottom left holds the ground's credit (the model controls moved to the controls column, the co-author's ruling). It stops short of the airspace log. */
+[data-module='sof'] .sof-3d-bottom {
+  position: absolute;
+  bottom: var(--space-1);
+  left: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  max-width: calc(52% - 2 * var(--space-2));
+  max-height: calc(100% - 2 * var(--space-2));
+  pointer-events: none;
+}
+
+[data-module='sof'] .sof-3d-credit {
+  position: static;
+  max-width: 100%;
+  padding: 0 var(--space-2);
+  color: #b8cfdb;
+}
+
+[data-module='sof'] .sof-3d-model {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: rgb(5 10 18 / 0.85);
+  color: #e3eef5;
+  font-size: var(--text-sm);
+  pointer-events: auto;
+}
+
+[data-module='sof'] .sof-3d-model [hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-3d-model p {
+  margin: 0;
+}
+
+[data-module='sof'] .sof-3d-model-status.is-bad,
+[data-module='sof'] .sof-3d-model-warn {
+  padding: 2px var(--space-2);
+  border: 1px solid var(--caution);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-3d-model-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+[data-module='sof'] .sof-3d-model-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+/* The one "on" look: an accent border and a light accent tint, with aria-pressed (screen-layout-and-style, section 4). */
+[data-module='sof'] .sof-3d-toggle {
+  min-height: 1.75rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: #e3eef5;
+  font: inherit;
+  cursor: pointer;
+}
+
+[data-module='sof'] .sof-3d-toggle[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: rgb(66 191 233 / 0.22);
+}
+
+[data-module='sof'] .sof-3d-slider {
+  flex: 1 1 8rem;
+  min-width: 6rem;
+}
+
+[data-module='sof'] .sof-3d-model-time {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-3d-model-note,
+[data-module='sof'] .sof-3d-model-credit {
+  color: #b8cfdb;
+}
+
+[data-module='sof'] .sof-3d-model-key summary {
+  cursor: pointer;
+}
+
+[data-module='sof'] .sof-3d-model-key[open] {
+  flex: 1 1 100%;
+}
+
+[data-module='sof'] .sof-3d-model-key-body {
+  max-height: 9rem;
+  overflow-y: auto;
+  color: #b8cfdb;
+}
+
+[data-module='sof'] .sof-3d-model-key-body ul {
+  margin: 0 0 var(--space-1);
+  padding-left: var(--space-3);
+}
+
+[data-module='sof'] .sof-3d-model-label {
+  padding: 0 var(--space-1);
+  border-radius: 3px;
+  background: rgb(5 10 18 / 0.75);
+  color: #ffe9a8;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* The airspace's words (SOF-39 phase 3; the co-author's ruling): nothing stands on a volume or a TACNAV route. A volume's name and limits, or a route's name,
+   float beside the pointer while it is over the volume or near the route's line (one tag, never taking the pointer). */
+
+[data-module='sof'] .sof-3d-space-tip {
+  z-index: 2;
+  margin: 0;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  background: rgb(5 10 18 / 0.92);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+[data-module='sof'] .sof-3d-space-tip[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-3d-airspace-list {
+  max-height: 14rem;
+  overflow-y: auto;
+}
+
+/* The Airspace tab (the co-author's ruling): Show all / Hide all, a switch per kind, a search box and every airspace in the square with its own tick. Only the list scrolls. */
+[data-module='sof'] .sof-3d-filter-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: #b8cfdb;
+}
+
+[data-module='sof'] .sof-3d-filter-kind {
+  min-height: 1.4rem;
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-3d-filter-count {
+  font-family: var(--font-mono);
+}
+
+[data-module='sof'] .sof-3d-filter-search {
+  max-width: 18rem;
+  min-height: 1.75rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: rgb(5 10 18 / 0.6);
+  color: #e3eef5;
+  font: inherit;
+}
+
+[data-module='sof'] .sof-3d-filter-list {
+  max-height: 9rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+[data-module='sof'] .sof-3d-filter-list label {
+  cursor: pointer;
+}
+
+[data-module='sof'] .sof-3d-filter-list b {
+  color: #e3eef5;
+}
+
+[data-module='sof'] .sof-3d-filter-meta {
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-3d-toggle:disabled {
+  border-style: dashed;
+  color: #b8cfdb;
+  opacity: 0.8;
+  cursor: not-allowed;
+}
+
+[data-module='sof'] .sof-3d-swatch {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 2px;
+  vertical-align: baseline;
+}
+
+/* The weather layers' panel (the co-author's ruling): the layer buttons, a line for each picture's age, and the fronts' H and L pressure marks. */
+[data-module='sof'] .sof-3d-wx-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #b8cfdb;
+}
+
+[data-module='sof'] .sof-3d-wx-line.is-bad,
+[data-module='sof'] .sof-3d-wx-line.is-caution {
+  color: var(--caution);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-3d-wx-mark {
+  padding: 0 var(--space-1);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: rgb(5 10 18 / 0.75);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-3d-wx-mark.is-high {
+  color: #8fc7ff;
+}
+
+[data-module='sof'] .sof-3d-wx-mark.is-low {
+  color: #ff9b8f;
+}
+
+[data-module='sof'] .sof-3d-wx-mark[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-3d-model-label.is-freezing {
+  color: #9fe3ff;
+}
+
+/* The "Cloud at" sheet's label (V2.184): white and bold, so the chosen height reads first. */
+[data-module='sof'] .sof-3d-model-label.is-altitude {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* The "Cloud at" control's words under its slider. */
+[data-module='sof'] .sof-3d-height-words[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-3d-model-label[hidden] {
+  display: none;
+}
+
+/* The live aircraft (SOF-39 phase 4): the layer's own line above the model controls, and a tag for each aircraft. A T-6's tag is always on and in the
+   highlight colour; the others show on hover, focus, or when the Labels choice is on. Words carry the meaning, colour is only the second cue. */
+[data-module='sof'] .sof-3d-traffic-status {
+  margin: 0;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: rgb(5 10 18 / 0.85);
+  color: #e3eef5;
+  font-size: var(--text-sm);
+  pointer-events: auto;
+}
+
+[data-module='sof'] .sof-3d-traffic-status[hidden],
+[data-module='sof'] .sof-3d-actag[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-3d-traffic-status.is-bad {
+  border-color: var(--caution);
+  font-weight: 600;
+}
+
+/* Aircraft tags a size smaller (the co-author's ruling): 11 px text, was 13 px (--text-sm), about 15 % smaller, with a
+   narrower box; the always-on tags (a T-6's, and an intruder's) shrink less, to 12 px (about 8 %), so they stay easy to read. Estimates for readability. */
+/* Traffic tags in fixed pixels, small (the co-author's ruling; 11 → 9 px, an estimate for readability). */
+[data-module='sof'] .sof-3d-actag {
+  padding: 0 2px;
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  background: rgb(5 10 18 / 0.75);
+  color: #cfdde7;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 11px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+[data-module='sof'] .sof-3d-actag.is-mil {
+  border-color: #f5c542;
+  color: #f5c542;
+}
+
+[data-module='sof'] .sof-3d-actag.is-t6 {
+  border: 1px solid #8adfff;
+  background: rgb(5 10 18 / 0.9);
+  color: #8adfff;
+}
+
+/* A T-6's tag is the larger one while "T-6 tags larger and always on" is on (the default; SOF settings, Traffic display). */
+[data-module='sof'] .sof-3d-actag.is-t6.is-big {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* An aircraft that is not a T-6 inside CYA304, 305 or 307: its tag stays on, in amber, with the warning symbol and the words (information only). */
+[data-module='sof'] .sof-3d-actag.is-intruder {
+  border: 1px solid var(--caution);
+  background: rgb(5 10 18 / 0.9);
+  color: var(--caution);
+  font-size: 10px; /* always on, like a T-6's: a pixel larger than the rest */
+  font-weight: 700;
+}
+
+/* Tag text size (SOF settings, Traffic display; the co-author's ruling): medium is the sizes above (V2.199); small is a pixel smaller, large three
+   pixels bigger, the larger T-6 and watched-area tags in step. Estimates for readability. */
+[data-module='sof'] .sof-3d-labels[data-tag-size='small'] .sof-3d-actag {
+  font-size: 8px;
+  line-height: 10px;
+}
+
+[data-module='sof'] .sof-3d-labels[data-tag-size='small'] .sof-3d-actag.is-t6.is-big,
+[data-module='sof'] .sof-3d-labels[data-tag-size='small'] .sof-3d-actag.is-intruder {
+  font-size: 9px;
+}
+
+[data-module='sof'] .sof-3d-labels[data-tag-size='large'] .sof-3d-actag {
+  font-size: 12px;
+  line-height: 14px;
+}
+
+[data-module='sof'] .sof-3d-labels[data-tag-size='large'] .sof-3d-actag.is-t6.is-big,
+[data-module='sof'] .sof-3d-labels[data-tag-size='large'] .sof-3d-actag.is-intruder {
+  font-size: 13px;
+}
+
+[data-module='sof'] .sof-3d-canvas.is-over-aircraft {
+  cursor: pointer;
+}
+
+/* The Airspace log (the co-author's ruling): bottom right of the 3D view. The summary line always shows; the body opens under it. */
+[data-module='sof'] .sof-3d-log {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-1);
+  box-sizing: border-box;
+  width: min(26rem, 46%);
+  max-height: 50%;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: rgb(5 10 18 / 0.88);
+  color: #e3eef5;
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-3d-log[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-log-summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-log-summary.is-alert {
+  color: var(--caution);
+}
+
+[data-module='sof'] .sof-log-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: var(--space-1);
+}
+
+[data-module='sof'] .sof-log-body [hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-log-body p {
+  margin: 0;
+}
+
+[data-module='sof'] .sof-log-status {
+  padding: 2px var(--space-2);
+  border: 1px solid var(--caution);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-log-heading {
+  margin-top: var(--space-1);
+  color: #b8cfdb;
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-log-empty {
+  color: #b8cfdb;
+}
+
+[data-module='sof'] .sof-log-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-module='sof'] .sof-log-line {
+  font-family: var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+[data-module='sof'] .sof-log-line.is-alert {
+  color: var(--caution);
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-log-ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-1);
+}
+
+[data-module='sof'] .sof-log-tick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+[data-module='sof'] .sof-3d-note {
+  top: var(--space-2);
+  left: var(--space-2);
+  max-width: calc(100% - 9rem);
+  padding: 2px var(--space-2);
+  border: 1px solid var(--caution);
+  font-weight: 600;
+}
+
+/* Where a pin's result line shows: beside the pin, never moving the camera. */
+[data-module='sof'] .sof-3d-tag {
+  top: 0;
+  left: 0;
+  z-index: 2;
+  max-width: 20rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-strong);
+  pointer-events: none;
+}
+
+/* A notice about the 3D view sits under the map's own message, so the two never cover each other. */
+[data-module='sof'] .sof-map-notice {
+  top: calc(var(--space-2) + 2.6rem);
+  max-width: 24rem;
+}
+
+[data-module='sof'] .sof-map-notice[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-map-btn[data-unavailable='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---- The timeline strip along the bottom (timeline-strip.js; the co-author's ruling) ----
+   One slim line: "Timeline ▾" at the left, the miniature picture, "Expand ▾" at the right. About 4.5 % of the window's height, never under 40 px.
+   The picture: the axis ticks along its top edge, then one airfield row (two in a tall window) that slides up to the next every 5 s.
+   The waves, landing marks and the now line lie over the rows. Expand opens the full timeline upward over the screen. */
+[data-module='sof'] .sof-timeline:has(> .sof-strip-main),
+[data-module='sof'] .sof-timeline.is-hidden {
+  --sof-strip-h: max(40px, 4.5vh);
+  --sof-strip-label-w: 3.4rem;
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  gap: var(--space-2);
+  height: var(--sof-strip-h);
+  padding: 2px var(--space-2);
+  overflow: visible;
+}
+
+[data-module='sof'] .sof-timeline.is-hidden {
+  height: auto;
+}
+
+[data-module='sof'] .sof-strip-toggle,
+[data-module='sof'] .sof-strip-expand {
+  flex: none;
+  align-self: center;
+  padding: 2px var(--space-2);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-strip-main {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+[data-module='sof'] .sof-strip-main[hidden],
+[data-module='sof'] .sof-strip-expand[hidden],
+[data-module='sof'] .sof-strip-full[hidden],
+[data-module='sof'] .sof-strip-problem[hidden],
+[data-module='sof'] .sof-strip-now[hidden] {
+  display: none;
+}
+
+/* The axis: tick labels in a 12 px line along the top, placed by percent over the track (right of the airfield names). */
+[data-module='sof'] .sof-strip-axis {
+  position: relative;
+  flex: none;
+  height: 12px;
+  margin-left: var(--sof-strip-label-w);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 12px;
+}
+
+[data-module='sof'] .sof-strip-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-strip-tick.is-first {
+  transform: none;
+}
+
+[data-module='sof'] .sof-strip-tick.is-last {
+  transform: translateX(-100%);
+}
+
+/* The rows' window: shows --rows rows; the list slides up one row per step (--i). */
+[data-module='sof'] .sof-strip-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+[data-module='sof'] .sof-strip-list {
+  --row-h: calc(100% / var(--rows, 1));
+  height: 100%;
+  transform: translateY(calc(var(--i, 0) * -100% / var(--rows, 1)));
+  transition: transform var(--motion-duration) ease;
+}
+
+[data-module='sof'] .sof-strip-list.is-instant {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-module='sof'] .sof-strip-list {
+    transition: none;
+  }
+}
+
+:root[data-motion='off'] [data-module='sof'] .sof-strip-list {
+  transition: none;
+}
+
+[data-module='sof'] .sof-strip-row {
+  display: grid;
+  grid-template-columns: var(--sof-strip-label-w) minmax(0, 1fr);
+  align-items: center;
+  height: var(--row-h);
+}
+
+[data-module='sof'] .sof-strip-label {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-strip-track {
+  position: relative;
+  height: max(10px, calc(100% - 4px));
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg-sunken);
+  overflow: hidden;
+}
+
+[data-module='sof'] .sof-strip-cover {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgb(255 255 255 / 0.04);
+}
+
+[data-module='sof'] .sof-strip-piece {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  border-right: 1px solid var(--bg-sunken);
+}
+
+[data-module='sof'] .sof-strip-piece.lane-over {
+  top: 50%;
+  outline: 1px solid var(--bg-sunken);
+}
+
+[data-module='sof'] .sof-strip-piece.is-hatched {
+  background-image: repeating-linear-gradient(45deg, rgb(2 10 16 / 0.55) 0 3px, transparent 3px 7px);
+}
+
+[data-module='sof'] .sof-strip-piece-label {
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 3px;
+  border-radius: 2px;
+  background: rgb(2 10 16 / 0.7);
+  color: var(--text);
+  font-size: 9px;
+  line-height: 11px;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-strip-words {
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-strip-metar {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--text);
+  font-size: 9px;
+}
+
+/* Waves, landing marks and the now line, over the tracks only. */
+[data-module='sof'] .sof-strip-overlay {
+  position: absolute;
+  top: 12px;
+  bottom: 0;
+  left: var(--sof-strip-label-w);
+  right: 0;
+  pointer-events: none;
+}
+
+[data-module='sof'] .sof-strip-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px dashed var(--accent);
+  border-right: 1px dashed var(--accent);
+  background: rgb(66 191 233 / 0.14);
+  pointer-events: auto;
+}
+
+[data-module='sof'] .sof-strip-band-label {
+  position: absolute;
+  top: -12px;
+  left: 2px;
+  color: var(--accent-strong);
+  font-size: 9px;
+  line-height: 12px;
+}
+
+[data-module='sof'] .sof-strip-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dotted var(--text-muted);
+}
+
+[data-module='sof'] .sof-strip-now {
+  position: absolute;
+  top: -12px;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--caution);
+}
+
+[data-module='sof'] .sof-strip-problem {
+  margin: 0;
+  color: var(--bad);
+  font-size: var(--text-sm);
+}
+
+/* The full timeline, opened upward over the screen from the strip. */
+[data-module='sof'] .sof-strip-full {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 4px);
+  z-index: 30;
+  max-height: 70vh;
+  overflow: auto;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow);
+}
+
+/* "Limits not set" (plan Step 2c part B): a home base with no weather limits reads grey, never green; its alternates read amber "Incomplete" (SOF-32).
+   The words always go with the colour. */
+[data-module='sof'] .sof-card.level-not-set {
+  border-left-color: var(--text-faint);
+}
+
+[data-module='sof'] .sof-card.level-incomplete {
+  border-left-color: var(--caution);
+}
+
+[data-module='sof'] .sof-row-mark.level-not-set,
+[data-module='sof'] .sof-result.level-not-set {
+  color: var(--text-muted);
+}
+
+[data-module='sof'] .sof-row-mark.level-incomplete .sof-result-symbol,
+[data-module='sof'] .sof-result.level-incomplete .sof-result-symbol,
+[data-module='sof'] .sof-wave-result.is-incomplete .sof-result-symbol,
+[data-module='sof'] .is-incomplete .sof-detail-symbol,
+[data-module='sof'] .is-incomplete .sof-chip-symbol {
+  color: var(--caution);
+}
+
+[data-module='sof'] .sof-wave-chip.is-not-set {
+  border-left-color: var(--text-faint);
+}
+
+[data-module='sof'] .sof-wave-chip.is-incomplete {
+  border-left-color: var(--caution);
+}
+
+[data-module='sof'] .is-not-set .sof-detail-symbol,
+[data-module='sof'] .is-not-set .sof-chip-symbol {
+  color: var(--text-muted);
+}
+
+/* A USAF base's alternate the rule rules out (plan Step 2c part F: a GNSS-only approach, AFMAN 4.17.3; no weather reports, 4.16.5.2): red with ✕ and
+   "Not suitable", never a tick. */
+[data-module='sof'] .sof-card.level-not-suitable {
+  border-left-color: var(--bad);
+}
+
+[data-module='sof'] .sof-row-mark.level-not-suitable .sof-result-symbol,
+[data-module='sof'] .sof-result.level-not-suitable .sof-result-symbol,
+[data-module='sof'] .sof-wave-result.is-not-suitable .sof-result-symbol,
+[data-module='sof'] .is-not-suitable .sof-detail-symbol,
+[data-module='sof'] .is-not-suitable .sof-chip-symbol {
+  color: var(--bad);
+}
+
+[data-module='sof'] .sof-tl-notset {
+  flex: none;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-strip-notset {
+  flex: none;
+  align-self: center;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+[data-module='sof'] .sof-tl-notset[hidden],
+[data-module='sof'] .sof-strip-notset[hidden],
+[data-module='sof'] .sof-timeline.is-hidden .sof-strip-notset {
+  display: none;
+}
+
+/* The home base in words, when the SOF cannot change it itself (Settings → Airfields does). */
+[data-module='sof'] .sof-home-base {
+  margin: 0 0 var(--space-1);
+  font-weight: 600;
+}
+
+/* The airspace sign-out log (SOF-74): a drop-down from the SOF bar, as SOF settings. Amber with the ⚠ and words for a conflict, never colour alone. */
+[data-module='sof'] .sof-signout-btn.is-alert {
+  border-color: var(--caution);
+  color: var(--caution);
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-signout-drop {
+  width: min(40rem, 94vw);
+  padding: var(--space-2) var(--space-3);
+}
+
+[data-module='sof'] .sof-signout-drop [hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-signout-drop p {
+  margin: var(--space-1) 0;
+}
+
+[data-module='sof'] .sof-signout-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+[data-module='sof'] .sof-signout-status.is-warn,
+[data-module='sof'] .sof-signout-error {
+  color: var(--caution);
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-signout-form {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+[data-module='sof'] .sof-signout-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+[data-module='sof'] .sof-signout-member {
+  flex: 1 1 10rem;
+}
+
+[data-module='sof'] .sof-signout-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+[data-module='sof'] .sof-signout-speed {
+  width: 5rem;
+}
+
+[data-module='sof'] .sof-signout-hint {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-signout-drop .sof-log-heading,
+[data-module='sof'] .sof-signout-drop .sof-log-empty {
+  color: var(--text-muted);
+}
+
+[data-module='sof'] .sof-signout-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-module='sof'] .sof-signout-conflicts li {
+  margin-bottom: var(--space-1);
+  white-space: normal;
+}
+
+[data-module='sof'] .sof-signout-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 2px 0;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+[data-module='sof'] .sof-signout-item.is-alert {
+  color: var(--caution);
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-signout-remove {
+  flex: none;
+  padding: 0 var(--space-1);
+}
+
+[data-module='sof'] .sof-signout-sharing {
+  margin-top: var(--space-2);
+}
+
+/* The desk's own things over the top left of the map, in 2D and 3D: the SOF notes (SOF-73) and today's sign-out log (SOF-75), stacked, each
+   folding to its title line. Under the Layers menu when it is open. */
+[data-module='sof'] .sof-map-desk {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: min(20rem, 45%);
+  max-height: calc(100% - 2 * var(--space-2));
+  overflow-y: auto;
+}
+
+[data-module='sof'] .sof-notes,
+[data-module='sof'] .sof-mapsign {
+  box-sizing: border-box;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: rgb(5 10 18 / 0.88);
+  color: #e3eef5;
+  font-size: var(--text-sm);
+}
+
+[data-module='sof'] .sof-notes-status,
+[data-module='sof'] .sof-mapsign-status,
+[data-module='sof'] .sof-mapsign-empty {
+  margin: var(--space-1) 0 0;
+  color: #b8cfdb;
+}
+
+[data-module='sof'] .sof-notes-status.is-warn,
+[data-module='sof'] .sof-mapsign-status {
+  color: var(--caution);
+}
+
+[data-module='sof'] .sof-mapsign-summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-mapsign-summary.is-alert,
+[data-module='sof'] .sof-mapsign-line.is-alert {
+  color: var(--caution);
+}
+
+[data-module='sof'] .sof-mapsign-list {
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-module='sof'] .sof-mapsign-list[hidden],
+[data-module='sof'] .sof-mapsign-empty[hidden],
+[data-module='sof'] .sof-mapsign-status[hidden] {
+  display: none;
+}
+
+[data-module='sof'] .sof-mapsign-line {
+  padding: 1px 0;
+}
+
+[data-module='sof'] .sof-mapsign-conflicts .sof-mapsign-line {
+  font-weight: 600;
+}
+
+[data-module='sof'] .sof-notes-summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+[data-module='sof'] .sof-notes-text {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin-top: var(--space-1);
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgb(0 0 0 / 0.35);
+  color: inherit;
+  font: inherit;
+}

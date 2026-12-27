@@ -1,0 +1,36 @@
+name: Checks
+
+# Builds the app and runs the unit tests on every pull request into main. It can only read the code.
+# The parked Formation tests are left out (tools/unit-tests.mjs).
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited] # edited: the description can hold "No change for users:"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Build and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0 # the version number is counted from the history
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          cache: npm
+      - name: Spec and changelog changed with the app
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node tools/check-docs.mjs HEAD^1 # GitHub checks out the merge; its first parent is main now
+      - run: npm ci
+      - run: npm run build
+      - run: npm test

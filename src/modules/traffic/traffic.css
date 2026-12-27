@@ -1,0 +1,4785 @@
+/* The Traffic Pattern Sim's screen (SPEC-traffic: The screen). Everything is
+   scoped to the sim, so nothing here reaches another module. Colours, spacing
+   and type come from the ui-kit tokens. Three columns: Setup, the map with the
+   playback bar, and Aircraft. On a wide screen the map fills it all and the columns sit over it (TR-R29, the owner's ruling;
+   the overlay rules are at the end of this file). */
+
+[data-module='traffic'] .traffic {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  height: calc(100dvh - var(--header-height));
+  min-height: 32rem;
+  padding: var(--space-3);
+  box-sizing: border-box;
+}
+
+/* Side columns: a fixed share of the width, scrolling inside themselves. A collapsed one
+   keeps only its header button, and the map takes the room (#34). */
+[data-module='traffic'] .traffic-col {
+  position: relative;
+  width: clamp(16rem, 20vw, 22rem);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+[data-module='traffic'] .traffic-col.is-collapsed {
+  width: auto;
+}
+
+[data-module='traffic'] .traffic-col .panel {
+  margin: 0;
+}
+
+[data-module='traffic'] .traffic-slot:empty {
+  display: none;
+}
+
+[data-module='traffic'] .traffic-slot + .traffic-slot {
+  margin-top: var(--space-3);
+}
+
+/* Setup (the owner's ruling): the Scenario drop-down, then the wind dial with its strength bar beside it. */
+[data-module='traffic'] .setup-panel {
+  display: grid;
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .setup-scenario {
+  display: grid;
+  gap: var(--space-1);
+}
+
+[data-module='traffic'] .setup-scenario-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .setup-scenario-row label {
+  font-weight: 700;
+}
+
+[data-module='traffic'] .setup-scenario-pick {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+[data-module='traffic'] .setup-scenario-again {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .setup-scenario-brief {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--text);
+}
+
+[data-module='traffic'] .setup-scenario-brief:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+[data-module='traffic'] .setup-scenario-brief[hidden],
+[data-module='traffic'] .setup-scenario-again[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .setup-scenario-about {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .setup-wind {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+[data-module='traffic'] .setup-wind-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .setup-wind-dial-wrap {
+  flex: none;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+}
+
+[data-module='traffic'] .setup-wind-dial-wrap:active {
+  cursor: grabbing;
+}
+
+[data-module='traffic'] .setup-wind-dial-wrap:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[data-module='traffic'] .setup-wind-dial {
+  display: block;
+  width: 132px;
+  height: 132px;
+}
+
+[data-module='traffic'] .setup-wind-side {
+  display: grid;
+  flex: 1 1 8rem;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+[data-module='traffic'] .setup-wind-side .control-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+[data-module='traffic'] .setup-wind-side .control-slider label {
+  grid-column: 1 / -1;
+}
+
+[data-module='traffic'] .setup-wind-components {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+/* Crosswind past the checked range of the perch search (issue log G-36, TR-208) */
+[data-module='traffic'] .setup-wind-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-style: italic;
+}
+[data-module='traffic'] .setup-wind-note[hidden] { display: none; }
+
+/* Routes: one line each, the line style beside its name (solid, dashed, dotted), so a route is
+   told apart by more than its colour. */
+[data-module='traffic'] .route-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+[data-module='traffic'] .route-list:empty {
+  display: none;
+}
+
+[data-module='traffic'] .route-empty {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .route-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: var(--space-1) var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  text-align: left;
+}
+
+/* A hidden route's row says "Hidden" and is dimmed, its line shown hollow, so the state reads without colour. */
+[data-module='traffic'] .route-row[aria-pressed='false'] {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+[data-module='traffic'] .route-row[aria-pressed='false'] .route-swatch {
+  opacity: 0.35;
+}
+
+[data-module='traffic'] .route-swatch {
+  flex: none;
+  align-self: center;
+  width: 1.75rem;
+  border-top: 3px solid var(--route);
+}
+
+[data-module='traffic'] .route-swatch.kind-entry {
+  border-top-style: dashed;
+}
+
+[data-module='traffic'] .route-swatch.kind-split {
+  border-top-style: dotted;
+}
+
+[data-module='traffic'] .route-swatch.kind-pfl {
+  border-top-style: double;
+}
+
+[data-module='traffic'] .route-detail {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* What a route's design says under its row: the Grob's replaced numbers (caution), or why it is not offered (bad). The
+   words carry it; the left edge only helps. */
+[data-module='traffic'] .route-note {
+  margin: var(--space-1) 0 0 var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  border-left: 3px solid var(--caution);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-module='traffic'] .route-note-bad {
+  border-left-color: var(--bad);
+}
+
+[data-module='traffic'] .route-note p {
+  margin: 0;
+}
+
+/* Stage: the bar, the map, the note. */
+[data-module='traffic'] .traffic-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+}
+
+[data-module='traffic'] .traffic-map-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+  overflow: hidden;
+}
+
+[data-module='traffic'] .traffic-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+[data-module='traffic'] .traffic-map[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .traffic-hint {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-4);
+  max-width: calc(100% - var(--space-5));
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: rgb(2 10 16 / 0.85);
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-align: center;
+}
+
+[data-module='traffic'] .traffic-hint[hidden] {
+  display: none;
+}
+
+/* The 3D view: its canvases fill the map's box, the callsign labels sit over the picture and pass every click
+   through to it, and the three camera buttons sit in the corner. */
+[data-module='traffic'] .traffic-3d {
+  position: absolute;
+  inset: 0;
+}
+
+[data-module='traffic'] .traffic-3d[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .traffic-map3d {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+[data-module='traffic'] .traffic-map3d.is-dragging {
+  cursor: grabbing;
+}
+
+[data-module='traffic'] .traffic-map3d.is-panning {
+  cursor: move;
+}
+
+[data-module='traffic'] .traffic-labels3d {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+[data-module='traffic'] .traffic-note3d[hidden] {
+  display: none;
+}
+
+/* A control the Setup column hides (How often, while Randomize behaviour is off) stays hidden: .control's own
+   display would otherwise win over the hidden attribute. */
+[data-module='traffic'] .setup-panel [hidden] {
+  display: none;
+}
+
+/* The 3D bar (camera-bar.js): 2-tier segmented pill camera bar, hints and live note. */
+[data-module='traffic'] .traffic-3d-bar {
+  position: absolute;
+  z-index: 10;
+  bottom: var(--space-2);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  max-width: calc(100% - var(--space-4));
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(13, 17, 23, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  pointer-events: auto;
+  user-select: none;
+}
+
+[data-module='traffic'] .traffic-cam-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+[data-module='traffic'] .traffic-cam-group {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 2px;
+  gap: 2px;
+}
+
+[data-module='traffic'] .traffic-cam-subgroup-host {
+  display: contents;
+}
+
+[data-module='traffic'] .traffic-cam-group[hidden],
+[data-module='traffic'] .traffic-cam-follow[hidden],
+[data-module='traffic'] .traffic-3d-bar [hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .traffic-cam-pill {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--color-text-dim, rgba(255, 255, 255, 0.7));
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .traffic-cam-pill:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+[data-module='traffic'] .traffic-cam-pill.is-active,
+[data-module='traffic'] .traffic-cam-pill[aria-pressed='true'],
+[data-module='traffic'] .traffic-cam-pill[aria-checked='true'] {
+  background: var(--accent, #5ad1ff);
+  color: var(--bg, #0b1117);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+[data-module='traffic'] .traffic-cam-follow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--color-text-dim, rgba(255, 255, 255, 0.7));
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 2px 8px;
+}
+
+[data-module='traffic'] .traffic-cam-follow select {
+  font-size: 11px;
+  padding: 2px 4px;
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+}
+
+[data-module='traffic'] .traffic-cam-hint {
+  font-size: 10px;
+  color: var(--color-text-dim, rgba(255, 255, 255, 0.65));
+  text-align: center;
+  line-height: 1.3;
+}
+
+[data-module='traffic'] .traffic-cam-credit {
+  max-width: 28rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+[data-module='traffic'] .traffic-kbd {
+  display: inline-block;
+  padding: 1px 4px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-text, #f0f0f5);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+}
+
+[data-module='traffic'] .traffic-3d-note:empty {
+  display: none;
+}
+
+[data-module='traffic'] .traffic-3d-note {
+  font-size: 11px;
+  color: #fbbf24;
+  font-weight: 500;
+  text-align: center;
+}
+
+[data-module='traffic'] .traffic-note3d {
+  position: absolute;
+  z-index: 2;
+  top: var(--space-2);
+  right: var(--space-2);
+  max-width: calc(100% - var(--space-4));
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: rgb(2 10 16 / 0.85);
+  font-size: var(--text-sm);
+}
+
+/* The photo's credit (Esri asks for it wherever the imagery shows), or that it needs a connection. */
+[data-module='traffic'] .traffic-credit {
+  position: absolute;
+  z-index: 2;
+  right: var(--space-1);
+  bottom: var(--space-1);
+  max-width: calc(100% - var(--space-2));
+  margin: 0;
+  padding: 0 var(--space-1);
+  border-radius: 4px;
+  background: rgb(2 6 10 / 0.7);
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  pointer-events: none;
+}
+
+[data-module='traffic'] .traffic-credit[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .traffic-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* The playback bar: the clock controls, then the view controls, in one row where they fit (at 1280 px wide
+   with both columns open they do, UI-01) and wrapping onto the next when they don't (a narrower window, or the
+   wind boxes and 2D | 3D switch once they are on). Its menus open under the whole bar, so they never reach past
+   the map's column. */
+[data-module='traffic'] .traffic-bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+[data-module='traffic'] .bar-row {
+  display: contents;
+}
+
+[data-module='traffic'] .bar-row .button,
+[data-module='traffic'] .bar-row .menu-button {
+  padding-inline: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .bar-play {
+  min-width: 4.75rem; /* the same width for Play and Pause, so the row doesn't shift */
+}
+
+[data-module='traffic'] .bar-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .bar-speed select {
+  min-height: 2.25rem;
+  padding: var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+  font-size: var(--text-md);
+}
+
+[data-module='traffic'] .bar-runway {
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+[data-module='traffic'] .bar-clock {
+  margin: 0 0 0 var(--space-1);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The running count (TR-185; map ticket 26): its own line under the bar. Only Conflicts turns red, and only above zero;
+   its number and word go with the colour, so colour is never the only signal. */
+[data-module='traffic'] .bar-row.bar-tally {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .bar-row.bar-tally[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .bar-tally-item {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .bar-tally-item b {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-module='traffic'] .bar-tally-item.is-red {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+
+[data-module='traffic'] .bar-status {
+  margin: 0;
+  min-width: 3.75rem;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .bar-wind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+[data-module='traffic'] .bar-wind .control {
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+[data-module='traffic'] .bar-wind .control > label {
+  flex: 0 0 auto;
+}
+
+[data-module='traffic'] .bar-wind input[type='number'] {
+  width: 4.5rem;
+}
+
+[data-module='traffic'] .bar-row .control-choice {
+  margin: 0;
+}
+
+/* The 2D | 3D switch keeps its legend for screen readers only. */
+[data-module='traffic'] .bar-row .control-choice > legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The right column: the spawner, the aircraft list and the conflicts. */
+[data-module='traffic'] .traffic-subtitle {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+[data-module='traffic'] .spawner .control {
+  margin: 0 0 var(--space-2);
+}
+
+[data-module='traffic'] .spawner .control:not(.control-checkbox) {
+  display: grid;
+  grid-template-columns: 1fr 6.5rem auto;
+  align-items: center;
+}
+
+[data-module='traffic'] .spawner .control > label {
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .spawner .control input,
+[data-module='traffic'] .spawner .control select {
+  width: 100%;
+  min-width: 0;
+}
+
+/* A select is as wide as its longest choice (TR-16: "Pattern 2" was clipped in a fixed box), no less than a number
+   box and no wider than what the label leaves. */
+[data-module='traffic'] .spawner .control.control-select {
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-2);
+}
+
+[data-module='traffic'] .spawner .control-select select {
+  width: auto;
+  min-width: 6.5rem;
+  max-width: 100%;
+  justify-self: end;
+}
+
+[data-module='traffic'] .spawner .control-message {
+  grid-column: 1 / -1;
+}
+
+/* The spots of the chosen route (the owner's ruling): one button each, wrapping; a press adds an aircraft there. */
+[data-module='traffic'] .spawn-spots-hint {
+  margin: var(--space-1) 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .spawn-spots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+[data-module='traffic'] .spawn-spot {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* The OHB Rejoin's miles back: the label over the drop-down, both the box's full width, so neither is cut. */
+[data-module='traffic'] .spawner .control.spawn-miles {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+[data-module='traffic'] .spawner .control.spawn-miles select {
+  width: 100%;
+}
+
+/* The miles box, its range and + Spawn on one line under the label. */
+[data-module='traffic'] .spawn-miles-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .spawner .spawn-miles-row input {
+  width: 5rem;
+}
+
+[data-module='traffic'] .spawn-miles-range {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  flex: 1;
+}
+
+[data-module='traffic'] .spawner [hidden] {
+  display: none;
+}
+
+/* Advanced settings: closed until asked for, under the buttons. */
+[data-module='traffic'] .spawner-advanced {
+  margin-top: var(--space-3);
+}
+
+[data-module='traffic'] .spawner-advanced > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+[data-module='traffic'] .spawner-advanced[open] > summary {
+  margin-bottom: var(--space-2);
+}
+
+[data-module='traffic'] .spawn-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .spawn-message {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .spawn-message:empty {
+  display: none;
+}
+
+[data-module='traffic'] .spawner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .traffic-callsign-badge {
+  display: inline-block;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-sm, 4px);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  font-size: var(--text-xs, 0.75rem);
+  font-family: var(--font-mono, monospace);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+[data-module='traffic'] .aircraft,
+[data-module='traffic'] .conflicts {
+  margin-top: var(--space-4);
+}
+
+[data-module='traffic'] .aircraft-list,
+[data-module='traffic'] .conflict-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-module='traffic'] .aircraft-list:empty,
+[data-module='traffic'] .conflict-list:empty {
+  display: none;
+}
+
+[data-module='traffic'] .aircraft-row {
+  display: grid;
+  /* One column no wider than the panel, so a long line wraps instead of running off its right edge. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .aircraft-more {
+  width: 100%;
+  margin-top: var(--space-1);
+}
+
+[data-module='traffic'] .aircraft-remove {
+  margin-left: auto;
+}
+
+[data-module='traffic'] .aircraft-row.has-engine-fail {
+  background: rgba(239, 68, 68, 0.1);
+  border-left: 3px solid var(--bad, #ef4444);
+  padding-left: var(--space-1);
+}
+
+[data-module='traffic'] .aircraft-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+[data-module='traffic'] .pfl-badge {
+  display: inline-block;
+  padding: 0.1rem 0.35rem;
+  margin-left: 0.35rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  border-radius: 3px;
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #38bdf8;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .pfl-badge.badge-crash {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: var(--bad, #ef4444);
+  color: var(--bad, #ef4444);
+}
+
+[data-module='traffic'] .aircraft-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding-left: 1rem;
+  margin-top: var(--space-1);
+}
+
+[data-module='traffic'] .button-tiny {
+  padding: 0.15rem 0.4rem;
+  font-size: 0.72rem;
+  line-height: 1.1;
+  min-height: 0;
+  border-radius: 3px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+}
+
+[data-module='traffic'] .button-tiny:hover {
+  background: var(--bg-raised);
+  border-color: var(--border-strong);
+}
+
+[data-module='traffic'] .button-tiny.is-active {
+  background: var(--brand, #58a6ff);
+  color: var(--bg, #020a10); /* dark on the light fill: white failed the contrast check */
+  border-color: var(--brand, #58a6ff);
+}
+
+[data-module='traffic'] .button-tiny:disabled,
+[data-module='traffic'] .button-tiny.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+  border-color: var(--border-subtle, rgba(255, 255, 255, 0.1));
+}
+
+
+[data-module='traffic'] .aircraft-menu-select {
+  padding: 0.1rem 0.3rem;
+  font-size: 0.72rem;
+  line-height: 1.1;
+  min-height: 0;
+  border-radius: 3px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  color: var(--text);
+  cursor: pointer;
+}
+
+[data-module='traffic'] .aircraft-swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--ac);
+}
+
+[data-module='traffic'] .aircraft-detail {
+  color: var(--text-muted);
+  padding-left: 1rem;
+}
+
+[data-module='traffic'] .aircraft-row.status-landed,
+[data-module='traffic'] .aircraft-row.status-done {
+  opacity: 0.7;
+}
+
+[data-module='traffic'] .aircraft-empty,
+[data-module='traffic'] .conflict-none {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .aircraft-empty[hidden],
+[data-module='traffic'] .conflict-none[hidden] {
+  display: none;
+}
+
+/* A conflict or caution starts with its word and symbol, so colour is never the only signal. */
+[data-module='traffic'] .conflict-line {
+  padding-left: var(--space-2);
+  border-left: 3px solid var(--caution);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+[data-module='traffic'] .conflict-line.level-conflict {
+  border-left-color: var(--bad);
+  color: var(--bad);
+}
+
+[data-module='traffic'] .conflict-line.level-caution {
+  color: var(--caution);
+}
+
+/* Menus: a button that opens a small panel, closed at first. In the bar the panel drops under
+   the bar; in a column it drops under its button. */
+[data-module='traffic'] .traffic-menu {
+  position: relative;
+}
+
+[data-module='traffic'] .traffic-bar .traffic-menu {
+  position: static;
+}
+
+/* The arrow is decoration: browsers that understand the alternative text (the part after the slash) leave it out of the button's name. */
+[data-module='traffic'] .menu-button::after {
+  content: ' ▾';
+  content: ' ▾' / '';
+}
+
+[data-module='traffic'] .traffic-menu-body {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  display: grid;
+  grid-template-columns: 1fr; /* one item a row: the presets, then More (the owner's ruling) */
+  gap: var(--space-1);
+  align-content: start;
+  width: max-content;
+  min-width: 12rem;
+  max-width: min(100vw - 2rem, 22rem);
+  max-height: calc(100dvh - var(--header-height) - 10rem);
+  overflow-y: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow);
+}
+
+[data-module='traffic'] .traffic-menu-body[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .traffic-menu-body .control {
+  margin: 0 0 var(--space-2);
+}
+
+/* A long label wraps beside its box, not under it. */
+[data-module='traffic'] .control-checkbox {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+
+/* In a column a menu opens in the flow, under its button, and pushes what follows down (the
+   route's ✕ and point table), so it never covers a control (R2). */
+[data-module='traffic'] .traffic-col .traffic-menu-body {
+  position: static;
+  grid-template-columns: 1fr;
+  width: auto;
+  max-height: none;
+  margin-top: var(--space-1);
+  box-shadow: none;
+}
+
+[data-module='traffic'] .menu-item {
+  justify-content: flex-start;
+}
+
+/* The Traffic settings menu is the shared ui-kit one (base.css). A number box sits beside its
+   label to keep the open menu short. A hint shows only while the pointer is over its control or
+   the control has focus; it stays in the page for screen readers (aria-describedby). */
+[data-module='traffic'] .settings-group .control-number {
+  display: grid;
+  grid-template-columns: 1fr 5rem 1.25rem;
+  align-items: center;
+}
+
+[data-module='traffic'] .settings-group .control-number input {
+  width: 100%;
+}
+
+[data-module='traffic'] .settings-group .control-number .control-message {
+  grid-column: 1 / -1;
+}
+
+[data-module='traffic'] .settings-group .control-number > label {
+  font-size: var(--text-sm);
+  color: var(--text);
+}
+
+/* The menu sits inside the Aircraft panel, so it keeps its own padding small. */
+[data-module='traffic'] .traffic-col .panel .panel .panel-body {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+[data-module='traffic'] .settings-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .settings-note {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* A control that is turned off fades its box and label only: fading the unit beside it as well
+   would drop its text below the contrast the page needs (axe: color-contrast). */
+[data-module='traffic'] .control:has(:disabled) {
+  opacity: 1;
+}
+
+[data-module='traffic'] .control:has(:disabled) > :is(input, select, label) {
+  opacity: 0.5;
+}
+
+/* Traffic Sim version badge in playback bar */
+[data-module='traffic'] .traffic-version-badge {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: var(--radius, 4px);
+  background: rgba(88, 166, 255, 0.15);
+  border: 1px solid rgba(88, 166, 255, 0.4);
+  color: #58a6ff;
+  user-select: none;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+/* Narrow screens: one column, the map and its bar first, then the routes and the aircraft, so the
+   map keeps a useful size (a phone, or a small window). The page scrolls instead of each column. */
+@media (max-width: 900px) {
+  [data-module='traffic'] .traffic {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  [data-module='traffic'] .traffic-col {
+    width: auto;
+    overflow-y: visible;
+  }
+
+  [data-module='traffic'] .traffic-stage {
+    order: -1;
+  }
+
+  [data-module='traffic'] .traffic-map-wrap {
+    flex: none;
+    height: min(70vh, 32rem);
+    min-height: 18rem;
+  }
+}
+
+/* Layers: the preset in use shows as chosen; every layer's tick sits under More (the owner's ruling). */
+[data-module='traffic'] .layer-preset[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--bg-sunken);
+  font-weight: 700;
+}
+
+[data-module='traffic'] .traffic-layer-more {
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
+}
+
+[data-module='traffic'] .traffic-layer-more > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+[data-module='traffic'] .traffic-layer-controls {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+/* The Active runway list in the Setup column's Wind group (the owner's ruling: moved from the bar, as it is). */
+[data-module='traffic'] .setup-runway {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Aircraft cards (the owner's ruling): each one its own box, a gap between them, the selected one in the accent; only it
+   shows its menu and buttons. */
+[data-module='traffic'] .aircraft-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .aircraft-row {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+  cursor: pointer;
+}
+
+[data-module='traffic'] .aircraft-row.is-selected {
+  border: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-sunken));
+}
+
+[data-module='traffic'] .aircraft-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .aircraft-remove {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  padding: 0 var(--space-1);
+}
+
+[data-module='traffic'] .aircraft-remove:hover {
+  color: var(--text);
+}
+
+/* The card's Camera button sits at the right, just before the ✕ (the owner's ruling). */
+[data-module='traffic'] .aircraft-name > .aircraft-camera {
+  flex: none;
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  font-size: 0.9rem;
+  padding: 0 var(--space-1);
+}
+
+[data-module='traffic'] .aircraft-camera + .aircraft-remove {
+  margin-left: 0;
+}
+
+/* Grouped 2-ship Flight card (TR-272): shared Lead/#2 camera buttons + wing telemetry sub-line. */
+[data-module='traffic'] .aircraft-row.is-flight .aircraft-name {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+[data-module='traffic'] .aircraft-flight-cams {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  flex: none;
+}
+
+[data-module='traffic'] .aircraft-camera-flight {
+  font-size: 0.72rem;
+  line-height: 1.1;
+  padding: 2px 5px;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border-strong));
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .aircraft-camera-flight:hover {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+[data-module='traffic'] .aircraft-detail-wing {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  padding-left: 1rem;
+}
+
+[data-module='traffic'] .pilot-skill-badge.badge-formation {
+  background: color-mix(in srgb, #38bdf8 22%, transparent);
+  color: #7dd3fc;
+  border: 1px solid color-mix(in srgb, #38bdf8 48%, transparent);
+}
+
+[data-module='traffic'] .aircraft-actions[hidden] {
+  display: none;
+}
+
+/* Closed Pattern and its bank, one control. */
+[data-module='traffic'] .aircraft-split {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+[data-module='traffic'] .aircraft-split > .button-tiny {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+[data-module='traffic'] .aircraft-split > select {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-left: 0;
+}
+
+/* A gliding aircraft's card is yellow (the owner's ruling: PFL in yellow), with the same padding as the others. */
+[data-module='traffic'] .aircraft-row.has-engine-fail {
+  border-left: 4px solid var(--caution);
+  padding-left: var(--space-3);
+  background: color-mix(in srgb, var(--caution) 10%, var(--bg-sunken));
+}
+
+[data-module='traffic'] .aircraft-row.has-engine-fail.is-selected {
+  border-color: var(--caution);
+}
+
+[data-module='traffic'] .pfl-badge.badge-pfl {
+  background: color-mix(in srgb, var(--caution) 15%, transparent);
+  border-color: var(--caution);
+  color: var(--caution);
+}
+
+/* A long tag wraps inside the card instead of running off its edge (the owner's ruling). */
+[data-module='traffic'] .aircraft-name {
+  align-items: flex-start;
+}
+
+[data-module='traffic'] .aircraft-name > strong,
+[data-module='traffic'] .aircraft-name > .aircraft-swatch,
+[data-module='traffic'] .aircraft-name > .aircraft-remove {
+  flex: none;
+}
+
+[data-module='traffic'] .aircraft-name > .pfl-badge {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Spawn a conflict is red (the owner's ruling). */
+[data-module='traffic'] .button.spawn-conflict {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+/* The layers in the Display box: the three presets one a row, then More. */
+[data-module='traffic'] .traffic-layers {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* The card's menu (Pattern / Landing behaviour / Manoeuvres): its own box with an arrow button at the right, so it
+   reads as a menu (the owner's ruling). The arrow is drawn over the select; a click anywhere opens it. */
+[data-module='traffic'] .aircraft-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  overflow: hidden;
+}
+
+[data-module='traffic'] .aircraft-menu > .aircraft-menu-select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-weight: 700;
+  padding: 0.2rem 2rem 0.2rem 0.5rem;
+  cursor: pointer;
+}
+
+[data-module='traffic'] .aircraft-menu-arrow {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 20%, var(--bg-raised));
+  color: var(--accent-strong);
+  pointer-events: none;
+}
+
+[data-module='traffic'] .button.spawn-conflict[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: help;
+}
+
+/* The card menu in white on blue, its list too (the owner's ruling). #1b77a8 rather than the light accent so white text
+   keeps WCAG AA contrast (about 5:1; white on the accent is about 2:1). */
+[data-module='traffic'] .aircraft-menu {
+  border-color: #1b77a8;
+  background: #1b77a8;
+}
+
+[data-module='traffic'] .aircraft-menu > .aircraft-menu-select,
+[data-module='traffic'] .aircraft-menu > .aircraft-menu-select option {
+  background: #1b77a8;
+  color: #ffffff;
+}
+
+[data-module='traffic'] .aircraft-menu-arrow {
+  border-left-color: rgba(255, 255, 255, 0.5);
+  background: #155f87;
+  color: #ffffff;
+}
+
+/* A route's line settings: the ▸ beside its row, and thickness, opacity and ground draw under it (the owner's ruling). */
+[data-module='traffic'] .route-line-row {
+  display: flex;
+  gap: var(--space-1);
+  align-items: stretch;
+}
+
+[data-module='traffic'] .route-line-row > .route-row {
+  flex: 1;
+  min-width: 0;
+}
+
+[data-module='traffic'] .route-line-more {
+  flex: none;
+  min-height: 0;
+  padding: 0 var(--space-2);
+}
+
+[data-module='traffic'] .route-line-settings {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .route-line-settings[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .route-line-control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .route-line-control > label {
+  min-width: 4.5rem;
+}
+
+[data-module='traffic'] .route-line-control > input[type='range'] {
+  flex: 1;
+  min-width: 0;
+}
+
+[data-module='traffic'] .route-line-value {
+  min-width: 2.75rem;
+  text-align: right;
+  color: var(--text-muted);
+}
+
+/* Setup and Spawn aircraft: their header buttons "pop" so they read as clickable (the owner's ruling): an accent edge and
+   tint, bold title, the marker in the accent, brighter on hover. */
+[data-module='traffic'] .panel-pop > .panel-header > .panel-toggle {
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg-raised));
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  cursor: pointer;
+}
+
+[data-module='traffic'] .panel-pop > .panel-header > .panel-toggle::after {
+  color: var(--accent-strong);
+}
+
+[data-module='traffic'] .panel-pop > .panel-header > .panel-toggle:hover {
+  background: color-mix(in srgb, var(--accent) 28%, var(--bg-raised));
+  border-color: var(--accent-strong);
+}
+
+/* The map fills the whole screen and the menus sit over it (the owner's ruling).
+   Wide screens only; below 900 px the columns still stack under the map. The columns are only as tall as what is in
+   them, so the map shows below a short one, and clicks outside the panels reach the map. Buttons, menus and the
+   aircraft rows keep their own solid backgrounds; the panels' plain parts are see-through. */
+@media (min-width: 901px) {
+  [data-module='traffic'] .traffic {
+    position: relative;
+    display: block;
+    padding: 0;
+  }
+
+  [data-module='traffic'] .traffic-stage {
+    position: absolute;
+    inset: 0;
+    gap: 0;
+  }
+
+  [data-module='traffic'] .traffic-map-wrap {
+    border: 0;
+    border-radius: 0;
+  }
+
+  [data-module='traffic'] .traffic-col {
+    position: absolute;
+    top: calc(var(--traffic-topbar-h, 64px) + var(--space-3));
+    z-index: 3;
+    max-height: calc(100% - var(--traffic-topbar-h, 64px) - 2 * var(--space-3));
+    pointer-events: none;
+  }
+
+  [data-module='traffic'] .traffic-col-routes {
+    left: var(--space-3);
+  }
+
+  [data-module='traffic'] .traffic-col-aircraft {
+    right: var(--space-3);
+  }
+
+  [data-module='traffic'] .traffic-col > * {
+    pointer-events: auto;
+  }
+
+  [data-module='traffic'] .traffic-col .panel {
+    background: color-mix(in srgb, var(--bg-raised) 72%, transparent);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+  }
+
+  /* A box inside a box adds no second layer of shade. */
+  [data-module='traffic'] .traffic-col .panel .panel {
+    background: color-mix(in srgb, var(--bg-raised) 35%, transparent);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  /* Full-width single-row Variant 1 Workspace & Playback Bar (TR-276): spans cleanly above both side columns. */
+  [data-module='traffic'] .traffic-bar {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-3);
+    right: var(--space-3);
+    z-index: 12;
+    width: auto;
+    max-width: none;
+    padding: 4px 8px;
+    transform: none;
+    border: 1px solid var(--glass-line);
+    border-radius: 14px;
+    background: var(--glass);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  /* The one-line note sits at the foot of the map, quiet. */
+  [data-module='traffic'] .traffic-note {
+    position: absolute;
+    bottom: var(--space-1);
+    left: 50%;
+    z-index: 1;
+    transform: translateX(-50%);
+    padding: 0 var(--space-2);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--bg-raised) 55%, transparent);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+}
+
+/* The glass cockpit look (the owner's ruling; WCAG 1.4.11 contrast upgraded via ui-kit/tokens.css in TR-276):
+   inherits :root's --glass-edge (>= 3.2:1) and maps Traffic's glass aliases onto tokens.css Look B surfaces. */
+[data-module='traffic'] {
+  --glass: var(--glass-surface);
+  --glass-popover: var(--glass-surface-strong);
+  --glass-line: rgb(148 197 255 / 0.26);
+  --glass-fill: rgb(255 255 255 / 0.08);
+  --glass-fill-hover: rgb(255 255 255 / 0.16);
+}
+
+[data-module='traffic'] .traffic-col .panel,
+[data-module='traffic'] .traffic-bar {
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+[data-module='traffic'] .traffic-col .panel {
+  border-radius: 14px;
+}
+
+[data-module='traffic'] .traffic-bar {
+  padding: 4px 8px;
+  border-radius: 14px;
+}
+
+/* A box inside a box: a faint fill, no edge, no second shadow. */
+[data-module='traffic'] .traffic-col .panel .panel {
+  border: 0;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.04);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+[data-module='traffic'] :where(button, .button):not(:where(.ui-pill, .settings-chip, .ui-tab, .hs-seg-btn, .traffic-cam-pill, .primary)) {
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  background: var(--glass-fill);
+}
+
+[data-module='traffic'] :where(button, .button):not(:where(.ui-pill, .settings-chip, .ui-tab, .hs-seg-btn, .traffic-cam-pill, .primary, .layer-preset[aria-pressed='true'])):hover {
+  border-color: var(--glass-edge);
+  background: var(--glass-fill-hover);
+}
+
+[data-module='traffic'] .layer-preset[aria-pressed='true'],
+[data-module='traffic'] .layer-preset[aria-pressed='true']:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+[data-module='traffic'] button.primary,
+[data-module='traffic'] .button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+/* Panel headers: no edge, rounded; the Setup and Aircraft headers keep their pop with a cyan tint. */
+[data-module='traffic'] .panel-toggle,
+[data-module='traffic'] .panel-toggle:hover {
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+}
+
+[data-module='traffic'] .panel-toggle:hover {
+  background: var(--glass-fill);
+}
+
+[data-module='traffic'] .panel-pop > .panel-header > .panel-toggle {
+  border: 0;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: none;
+}
+
+[data-module='traffic'] .panel-pop > .panel-header > .panel-toggle:hover {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+[data-module='traffic'] select,
+[data-module='traffic'] input[type='number'],
+[data-module='traffic'] input[type='text'] {
+  border: 1px solid var(--glass-edge);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.06);
+  color: var(--text);
+}
+
+[data-module='traffic'] select option {
+  background: #10181f;
+}
+
+/* Two- or three-way choices (2D | 3D): one pill, the chosen part filled. */
+[data-module='traffic'] .control-choice {
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--glass-fill);
+}
+
+[data-module='traffic'] .control-choice .choice-option span,
+[data-module='traffic'] .control-choice .choice-option:first-of-type span,
+[data-module='traffic'] .control-choice .choice-option:last-of-type span {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+
+[data-module='traffic'] .control-choice .choice-option input:checked + span {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* The aircraft list: soft cards instead of ruled lines. */
+[data-module='traffic'] .aircraft-row {
+  margin-top: 4px;
+  padding: 6px 8px;
+  border-bottom: 0;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.05);
+}
+
+[data-module='traffic'] .pfl-badge {
+  border: 0;
+  border-radius: 999px;
+  background: rgb(90 209 255 / 0.12);
+}
+
+[data-module='traffic'] .pfl-badge.badge-crash {
+  background: rgb(239 68 68 / 0.22);
+}
+
+
+/* Edit Pattern slot & editors (TR-276): hidden directly via [hidden] so toggling one editor never hides the whole slot. */
+[data-module='traffic'] .traffic-slot-setup[hidden],
+[data-module='traffic'] .traffic-slot-grob[hidden],
+[data-module='traffic'] .grob-editor[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .grob-editor {
+  min-width: 0;
+}
+
+[data-module='traffic'] .grob-editor .panel-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+/* The grid above outranks the app-wide [hidden] rule: a closed box hides its body (the review of map ticket 29). */
+[data-module='traffic'] .grob-editor .panel-body[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .grob-editor .panel-title {
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .grob-summary {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-module='traffic'] .grob-lock,
+[data-module='traffic'] .grob-muted {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .grob-designs {
+  display: grid;
+  gap: var(--space-1);
+}
+
+[data-module='traffic'] .grob-design {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-1);
+  border: 1px solid var(--glass-edge);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.04);
+}
+
+[data-module='traffic'] .grob-design.is-picked {
+  border: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+[data-module='traffic'] .grob-design.is-bad {
+  border-color: var(--bad);
+}
+
+[data-module='traffic'] .grob-design-pick {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+[data-module='traffic'] .grob-design-name {
+  font-weight: 600;
+}
+
+[data-module='traffic'] .grob-design-detail {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+[data-module='traffic'] .grob-design-x {
+  flex: none;
+  min-height: 0;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+[data-module='traffic'] .grob-buttons,
+[data-module='traffic'] .grob-save-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+[data-module='traffic'] .grob-save-row[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .grob-save-name {
+  flex: 1 1 8rem;
+  min-width: 0;
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+}
+
+[data-module='traffic'] .grob-small {
+  min-height: 1.9rem;
+  padding: 2px var(--space-2);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .grob-message {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-left: 3px solid var(--accent);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-module='traffic'] .grob-message.is-bad {
+  border-left-color: var(--bad);
+}
+
+/* "Procedures only" (TR-185; map ticket 26): the switch and its line, a box of its own like the prototype's (ticket 28). */
+[data-module='traffic'] .grob-procedures {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--glass-edge);
+  border-radius: 10px;
+}
+
+[data-module='traffic'] .grob-procedures .control {
+  margin: 0;
+  font-weight: 600;
+}
+
+[data-module='traffic'] .grob-apply {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--glass-edge);
+  border-radius: 10px;
+}
+
+[data-module='traffic'] .grob-state {
+  margin: 0;
+  font-weight: 600;
+}
+
+[data-module='traffic'] .grob-state.is-edited {
+  color: var(--accent-strong);
+}
+
+/* The main button: white on #1b77a8 passes AA (screen-layout-and-style). */
+[data-module='traffic'] .grob-fly,
+[data-module='traffic'] .grob-fly:hover:not(:disabled) {
+  border-radius: 12px;
+  border-color: #1b77a8;
+  background: #1b77a8;
+  color: #fff;
+  font-weight: 600;
+}
+
+[data-module='traffic'] .grob-fly:disabled {
+  background: rgb(255 255 255 / 0.07);
+  border-color: var(--glass-edge);
+  color: var(--text-muted);
+}
+
+[data-module='traffic'] .grob-group {
+  border: 1px solid var(--glass-edge);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.03);
+  overflow: hidden;
+}
+
+[data-module='traffic'] .grob-group[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .grob-group-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--glass-edge);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+[data-module='traffic'] .grob-badges {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+[data-module='traffic'] .grob-flag {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--caution);
+  border-radius: 5px;
+  color: var(--caution);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .grob-notes,
+[data-module='traffic'] .grob-general {
+  padding: var(--space-1) var(--space-2);
+  border-left: 3px solid var(--caution);
+  background: color-mix(in srgb, var(--caution) 8%, transparent);
+  color: var(--text);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-module='traffic'] .grob-notes[hidden],
+[data-module='traffic'] .grob-general[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .grob-notes.is-bad,
+[data-module='traffic'] .grob-general.is-bad {
+  border-left-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 8%, transparent);
+}
+
+[data-module='traffic'] .grob-notes p,
+[data-module='traffic'] .grob-general p {
+  margin: 0;
+}
+
+[data-module='traffic'] .grob-notes p + p,
+[data-module='traffic'] .grob-general p + p {
+  margin-top: var(--space-1);
+}
+
+[data-module='traffic'] .grob-tag {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+[data-module='traffic'] .grob-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--glass-line);
+}
+
+[data-module='traffic'] .grob-input:last-child {
+  border-bottom: 0;
+}
+
+[data-module='traffic'] .grob-input[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .grob-label {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-module='traffic'] .grob-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+[data-module='traffic'] .grob-value input[type='number'] {
+  width: 6.5rem;
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+[data-module='traffic'] .grob-value select {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+}
+
+[data-module='traffic'] .grob-value input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+[data-module='traffic'] .grob-unit,
+[data-module='traffic'] .grob-fixed,
+[data-module='traffic'] .grob-result {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .grob-result {
+  color: var(--text);
+  font-family: var(--font-mono);
+}
+
+[data-module='traffic'] .grob-mark {
+  color: var(--accent-strong);
+  font-size: 0.72rem;
+}
+
+[data-module='traffic'] .grob-mark[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .grob-mark.is-start {
+  color: var(--caution);
+}
+
+[data-module='traffic'] .grob-msg {
+  margin: 0;
+  color: var(--bad);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .grob-msg[hidden] {
+  display: none;
+}
+
+/* The source line: two lines at first, the whole of it when pressed. */
+[data-module='traffic'] .grob-src {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-faint);
+  font-size: 0.74rem;
+  text-align: left;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+[data-module='traffic'] .grob-src.is-open {
+  display: block;
+}
+
+[data-module='traffic'] .grob-src:hover {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+[data-module='traffic'] .grob-est {
+  color: var(--caution);
+}
+
+[data-module='traffic'] .grob-more {
+  width: 100%;
+}
+
+/* A short word over the map that goes by itself. */
+[data-module='traffic'] .traffic-toast {
+  position: absolute;
+  z-index: 8;
+  left: 50%;
+  bottom: 4rem; /* clear of the map's one-line hint */
+  max-width: calc(100% - var(--space-5));
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: rgb(2 10 16 / 0.92);
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-align: center;
+}
+
+[data-module='traffic'] .traffic-toast[hidden] {
+  display: none;
+}
+
+/* Hot-Spot Analysis Workspace (TR-227 / PR 2 BUG-08 Overhaul) */
+[data-module='traffic'] .bar-hotspot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.14rem 0.62rem;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--glass-edge));
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+[data-module='traffic'] .bar-hotspot-btn.is-active,
+[data-module='traffic'] .bar-hotspot-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* Right-column mode switcher (hidden on default opening screen until Hot-Spot workspace loads) */
+[data-module='traffic'] .traffic-right-mode-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-sunken) 84%, transparent);
+}
+
+[data-module='traffic'] .traffic-right-mode-bar[hidden],
+[data-module='traffic'] .traffic-right-aircraft[hidden],
+[data-module='traffic'] .traffic-slot-right-inspector[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .traffic-right-mode-btn {
+  min-height: 1.65rem;
+  padding: 0.14rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.73rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+[data-module='traffic'] .traffic-right-mode-btn:hover:not(.is-active) {
+  background: var(--glass-fill);
+  color: var(--text);
+}
+
+[data-module='traffic'] .traffic-right-mode-btn.is-active,
+[data-module='traffic'] .traffic-right-mode-btn[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+[data-module='traffic'] .hs-sidebar,
+[data-module='traffic'] .hs-right-drawer,
+[data-module='traffic'] .hs-ribbon-wrap,
+[data-module='traffic'] .hs-replay-banner,
+[data-module='traffic'] dialog.hs-sweep-dialog {
+  --hs-surface: color-mix(in srgb, var(--bg) 92%, transparent);
+  --hs-surface-raised: color-mix(in srgb, var(--bg-raised) 94%, transparent);
+  --hs-surface-sunken: color-mix(in srgb, var(--bg-sunken) 90%, transparent);
+  --hs-fill: color-mix(in srgb, var(--text) 7%, transparent);
+  --hs-fill-hover: color-mix(in srgb, var(--text) 14%, transparent);
+  --hs-edge: var(--glass-edge);
+  --hs-line: var(--glass-line);
+  --hs-red: #ef4444;
+  --hs-purple: #a78bfa;
+  --hs-yellow: #f59e0b;
+  --hs-green: #34d399;
+  --hs-delta-good: #38bdf8;
+  --hs-delta-bad: #ef4444;
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+[data-module='traffic'] .hs-ribbon-wrap[hidden],
+[data-module='traffic'] .hs-filters-popover[hidden],
+[data-module='traffic'] .hs-tabpanel[hidden],
+[data-module='traffic'] .hs-replay-banner[hidden],
+[data-module='traffic'] .hs-slice-field[hidden],
+[data-module='traffic'] .hs-progress[hidden],
+[data-module='traffic'] .hs-replay-progress[hidden],
+[data-module='traffic'] .hs-custom-error[hidden],
+[data-module='traffic'] .hs-error[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .hs-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Left Setup Compact Launcher ---- */
+[data-module='traffic'] .hs-sidebar {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+[data-module='traffic'] .hs-card {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--hs-line);
+  border-radius: 10px;
+  background: var(--hs-fill);
+}
+
+[data-module='traffic'] .hs-card-title {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-module='traffic'] .hs-dropzone {
+  display: grid;
+  gap: 5px;
+  padding: var(--space-2);
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--hs-edge));
+  border-radius: 10px;
+  background: var(--hs-surface-sunken);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+[data-module='traffic'] .hs-dropzone.is-dragover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--hs-surface-sunken));
+}
+
+[data-module='traffic'] .hs-drop-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.71rem;
+  text-align: center;
+}
+
+[data-module='traffic'] .hs-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+[data-module='traffic'] .hs-btn-row > .hs-btn {
+  flex: 1 1 auto;
+}
+
+[data-module='traffic'] .hs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 1.85rem;
+  padding: 0.22rem var(--space-2);
+  border: 1px solid var(--hs-edge);
+  border-radius: 999px;
+  background: var(--hs-fill);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+[data-module='traffic'] .hs-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--hs-fill-hover);
+}
+
+[data-module='traffic'] .hs-btn:disabled,
+[data-module='traffic'] .hs-btn:disabled:hover,
+[data-module='traffic'] .hs-seg-btn:disabled,
+[data-module='traffic'] .hs-seg-btn:disabled:hover,
+[data-module='traffic'] .hs-preset-pill:disabled,
+[data-module='traffic'] .hs-preset-pill:disabled:hover {
+  opacity: 0.42;
+  cursor: not-allowed;
+  border-color: var(--hs-edge);
+  background: var(--hs-fill);
+}
+
+[data-module='traffic'] .hs-btn:focus-visible,
+[data-module='traffic'] .hs-seg-btn:focus-visible,
+[data-module='traffic'] .hs-tier-pill:focus-visible,
+[data-module='traffic'] .hs-preset-pill:focus-visible,
+[data-module='traffic'] .hs-tab-btn:focus-visible,
+[data-module='traffic'] .hs-close-pill:focus-visible,
+[data-module='traffic'] .hs-filter-btn:focus-visible,
+[data-module='traffic'] .hs-icon-btn:focus-visible,
+[data-module='traffic'] .hs-link-btn:focus-visible,
+[data-module='traffic'] .hs-matrix-cell:focus-visible,
+[data-module='traffic'] .hs-cluster-head:focus-visible,
+[data-module='traffic'] .hs-more-summary:focus-visible,
+[data-module='traffic'] .hs-select:focus-visible,
+[data-module='traffic'] .hs-num-input:focus-visible,
+[data-module='traffic'] .hs-run-name-input:focus-visible,
+[data-module='traffic'] .traffic-right-mode-btn:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+[data-module='traffic'] .hs-btn-primary {
+  border-color: #1b77a8;
+  background: #1b77a8;
+  color: #ffffff;
+}
+
+[data-module='traffic'] .hs-btn-primary:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: #1f87bf;
+  color: #ffffff;
+}
+
+[data-module='traffic'] .hs-btn-danger {
+  border-color: color-mix(in srgb, var(--bad) 65%, transparent);
+  background: color-mix(in srgb, var(--bad) 16%, transparent);
+  color: var(--text);
+}
+
+[data-module='traffic'] .hs-btn-danger:hover:not(:disabled) {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 26%, transparent);
+}
+
+[data-module='traffic'] .hs-btn-compact {
+  font-size: 0.73rem;
+  padding: 0.2rem 0.55rem;
+}
+
+[data-module='traffic'] .hs-btn-xs {
+  min-height: 1.5rem;
+  padding: 0.12rem 0.48rem;
+  font-size: 0.71rem;
+}
+
+[data-module='traffic'] .hs-btn-full {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-module='traffic'] .hs-btn-ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .hs-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.4rem;
+  min-width: 1.4rem;
+  padding: 0 0.28rem;
+  border: 1px solid var(--hs-edge);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.71rem;
+  cursor: pointer;
+}
+
+[data-module='traffic'] .hs-icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+  background: var(--hs-fill-hover);
+}
+
+[data-module='traffic'] .hs-link-btn {
+  justify-self: start;
+  min-height: 1.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-module='traffic'] .hs-link-btn:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+
+[data-module='traffic'] .hs-status {
+  margin: 0;
+  padding: 5px 8px;
+  border-left: 3px solid var(--accent);
+  border-radius: 5px;
+  background: var(--hs-surface-sunken);
+  color: var(--text);
+  font-size: 0.73rem;
+  overflow-wrap: anywhere;
+}
+
+[data-module='traffic'] .hs-error {
+  margin: 0;
+  padding: 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--bad) 55%, transparent);
+  border-left: 3px solid var(--bad);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--bad) 12%, var(--hs-surface-sunken));
+  color: var(--text);
+  font-size: 0.74rem;
+  overflow-wrap: anywhere;
+}
+
+[data-module='traffic'] .hs-slider-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .hs-slider-row input[type='range'] {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+[data-module='traffic'] .hs-slider-val {
+  min-width: 2.8rem;
+  text-align: right;
+  color: var(--text-muted);
+  font-size: 0.73rem;
+}
+
+[data-module='traffic'] .hs-field-label {
+  color: var(--text-muted);
+  font-size: 0.71rem;
+  font-weight: 600;
+}
+
+[data-module='traffic'] .hs-fleet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .hs-field {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+[data-module='traffic'] .hs-num-input,
+[data-module='traffic'] .hs-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 1.8rem;
+  padding: 0.12rem 0.45rem;
+  border: 1px solid var(--hs-edge);
+  border-radius: var(--radius);
+  background: var(--hs-surface-sunken);
+  color: var(--text);
+  font-size: 0.75rem;
+}
+
+[data-module='traffic'] .hs-num-input {
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+[data-module='traffic'] .hs-select option {
+  background: var(--bg-raised);
+  color: var(--text);
+}
+
+[data-module='traffic'] .hs-more {
+  border: 1px solid var(--hs-line);
+  border-radius: 8px;
+  background: var(--hs-surface-sunken);
+}
+
+[data-module='traffic'] .hs-more-summary {
+  padding: 6px 8px;
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+[data-module='traffic'] .hs-more-summary:hover {
+  color: var(--accent);
+}
+
+[data-module='traffic'] .hs-more-body {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-top: 1px solid var(--hs-line);
+}
+
+[data-module='traffic'] .hs-check-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+[data-module='traffic'] .hs-custom-error {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-left: 2px solid var(--caution);
+  background: color-mix(in srgb, var(--caution) 8%, transparent);
+  border-radius: 4px;
+}
+
+[data-module='traffic'] .hs-est-row .hs-field-label {
+  font-size: 0.69rem;
+}
+
+[data-module='traffic'] .hs-design-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-style: italic;
+}
+
+[data-module='traffic'] .hs-progress,
+[data-module='traffic'] .hs-replay-progress {
+  display: grid;
+  gap: 5px;
+  padding: 6px 8px;
+  border: 1px solid var(--hs-line);
+  border-radius: var(--radius);
+  background: var(--hs-surface-sunken);
+}
+
+[data-module='traffic'] .hs-prog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .hs-prog-label {
+  font-size: 0.71rem;
+  color: var(--text);
+}
+
+[data-module='traffic'] .hs-prog-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--hs-fill);
+  overflow: hidden;
+}
+
+[data-module='traffic'] .hs-prog-fill {
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.15s ease;
+}
+
+/* ---- Shared Segmented Pill Groups ---- */
+[data-module='traffic'] .hs-seg-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--hs-edge);
+  border-radius: 999px;
+  background: var(--hs-surface-sunken);
+}
+
+[data-module='traffic'] .hs-seg-full {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+[data-module='traffic'] .hs-seg-btn {
+  min-height: 1.48rem;
+  padding: 0.12rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.71rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+[data-module='traffic'] .hs-seg-btn:hover:not(.is-active) {
+  background: var(--hs-fill);
+  color: var(--text);
+}
+
+[data-module='traffic'] .hs-seg-btn.is-active {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+/* ---- Slim Single-Row Map Ribbon + Collapsible Filters Popover ---- */
+[data-module='traffic'] .hs-ribbon-wrap {
+  position: absolute;
+  z-index: 6;
+  top: var(--space-2);
+  left: var(--space-2);
+  right: var(--space-2);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+[data-module='traffic'] .hs-ribbon {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 6px;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--hs-edge);
+  border-radius: 12px;
+  background: var(--hs-surface);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.3);
+  pointer-events: auto;
+}
+
+[data-module='traffic'] .hs-ribbon-controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+[data-module='traffic'] .hs-tier-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+[data-module='traffic'] .hs-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--accent);
+}
+
+[data-module='traffic'] .hs-tier-red .hs-dot { background: var(--hs-red); }
+[data-module='traffic'] .hs-tier-purple .hs-dot { background: var(--hs-purple); }
+[data-module='traffic'] .hs-tier-yellow .hs-dot { background: var(--hs-yellow); }
+[data-module='traffic'] .hs-tier-green .hs-dot { background: var(--hs-green); }
+[data-module='traffic'] .hs-tier-accent .hs-dot { background: var(--accent); }
+
+[data-module='traffic'] .hs-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 1.55rem;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--hs-line);
+  border-radius: 999px;
+  background: var(--hs-fill);
+  color: var(--text-muted);
+  font-size: 0.71rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+[data-module='traffic'] .hs-tier-pill:hover {
+  background: var(--hs-fill-hover);
+  color: var(--text);
+}
+
+[data-module='traffic'] .hs-tier-pill[aria-pressed='true'] {
+  color: var(--text);
+}
+
+[data-module='traffic'] .hs-tier-pill.hs-tier-red[aria-pressed='true'] {
+  border-color: var(--hs-red);
+  background: color-mix(in srgb, var(--hs-red) 20%, var(--hs-surface-raised));
+}
+
+[data-module='traffic'] .hs-tier-pill.hs-tier-purple[aria-pressed='true'] {
+  border-color: var(--hs-purple);
+  background: color-mix(in srgb, var(--hs-purple) 22%, var(--hs-surface-raised));
+}
+
+[data-module='traffic'] .hs-tier-pill.hs-tier-yellow[aria-pressed='true'] {
+  border-color: var(--hs-yellow);
+  background: color-mix(in srgb, var(--hs-yellow) 22%, var(--hs-surface-raised));
+}
+
+[data-module='traffic'] .hs-tier-pill.hs-tier-green[aria-pressed='true'] {
+  border-color: var(--hs-green);
+  background: color-mix(in srgb, var(--hs-green) 20%, var(--hs-surface-raised));
+}
+
+[data-module='traffic'] .hs-pill-count {
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--hs-surface-sunken);
+  color: var(--text);
+  font-size: 0.66rem;
+}
+
+[data-module='traffic'] .hs-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 1.55rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--hs-edge);
+  border-radius: 999px;
+  background: var(--hs-fill);
+  color: var(--text);
+  font-size: 0.71rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+[data-module='traffic'] .hs-filter-btn:hover,
+[data-module='traffic'] .hs-filter-btn.is-open {
+  border-color: var(--accent);
+  background: var(--hs-fill-hover);
+}
+
+[data-module='traffic'] .hs-filter-btn.has-active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, var(--hs-surface-raised));
+}
+
+[data-module='traffic'] .hs-filter-badge {
+  padding: 0 0.32rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+[data-module='traffic'] .hs-close-pill {
+  min-height: 1.55rem;
+  min-width: 1.65rem;
+  padding: 0.1rem 0.42rem;
+  border: 1px solid var(--hs-edge);
+  border-radius: 999px;
+  background: var(--hs-fill);
+  color: var(--text);
+  font-size: 0.71rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+[data-module='traffic'] .hs-close-pill:hover {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 16%, transparent);
+}
+
+[data-module='traffic'] .hs-filters-popover {
+  margin-top: 6px;
+  width: min(23rem, 92vw);
+  max-height: min(65vh, 26rem);
+  overflow-y: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--hs-edge);
+  border-radius: 12px;
+  background: var(--hs-surface-raised);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.42);
+  display: grid;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+[data-module='traffic'] .hs-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--hs-line);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+[data-module='traffic'] .hs-popover-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+}
+
+[data-module='traffic'] .hs-popover-grid .hs-span-2 {
+  grid-column: 1 / -1;
+}
+
+[data-module='traffic'] .hs-popover-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--hs-line);
+}
+
+/* ---- Tabbed Right-Side Inspector Drawer (inside Right Column) ---- */
+[data-module='traffic'] .hs-right-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+
+[data-module='traffic'] .hs-kpi-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+[data-module='traffic'] .hs-kpi-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border: 1px solid var(--hs-line);
+  border-radius: 999px;
+  background: var(--hs-surface-sunken);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .hs-kpi-chip.is-good {
+  border-color: color-mix(in srgb, var(--hs-delta-good) 65%, transparent);
+  background: color-mix(in srgb, var(--hs-delta-good) 14%, var(--hs-surface-sunken));
+}
+
+[data-module='traffic'] .hs-kpi-chip.is-bad {
+  border-color: color-mix(in srgb, var(--hs-delta-bad) 65%, transparent);
+  background: color-mix(in srgb, var(--hs-delta-bad) 14%, var(--hs-surface-sunken));
+}
+
+[data-module='traffic'] .hs-kpi-label {
+  color: var(--text-muted);
+  font-size: 0.67rem;
+}
+
+[data-module='traffic'] .hs-kpi-empty {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+[data-module='traffic'] .hs-tablist {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--hs-line);
+  border-radius: 10px;
+  background: var(--hs-surface-sunken);
+}
+
+[data-module='traffic'] .hs-tab-btn {
+  min-height: 1.65rem;
+  padding: 0.14rem 0.25rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.71rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+[data-module='traffic'] .hs-tab-btn:hover {
+  color: var(--text);
+  background: var(--hs-fill);
+}
+
+[data-module='traffic'] .hs-tab-btn.is-active {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+[data-module='traffic'] .hs-right-body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+[data-module='traffic'] .hs-tabpanel {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ---- Tab 1: Multi-Run Comparison Shelf ---- */
+[data-module='traffic'] .hs-shelf-list {
+  display: grid;
+  gap: 6px;
+}
+
+[data-module='traffic'] .hs-run-card {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid var(--hs-line);
+  border-radius: 10px;
+  background: var(--hs-surface-sunken);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+[data-module='traffic'] .hs-run-card.is-active {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+[data-module='traffic'] .hs-run-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-width: 0;
+}
+
+[data-module='traffic'] .hs-run-name-input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  padding: 2px 4px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+[data-module='traffic'] .hs-run-name-input:hover,
+[data-module='traffic'] .hs-run-name-input:focus {
+  border-color: var(--hs-edge);
+  background: var(--hs-fill);
+}
+
+[data-module='traffic'] .hs-run-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+
+[data-module='traffic'] .hs-slot-chip {
+  min-height: 1.32rem;
+  min-width: 1.45rem;
+  padding: 0 0.32rem;
+  border: 1px solid var(--hs-edge);
+  border-radius: 6px;
+  background: var(--hs-fill);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+[data-module='traffic'] .hs-slot-chip:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+[data-module='traffic'] .hs-slot-chip.is-a {
+  border-color: var(--hs-delta-good);
+  background: color-mix(in srgb, var(--hs-delta-good) 24%, transparent);
+  color: var(--text);
+}
+
+[data-module='traffic'] .hs-slot-chip.is-b {
+  border-color: var(--hs-yellow);
+  background: color-mix(in srgb, var(--hs-yellow) 24%, transparent);
+  color: var(--text);
+}
+
+[data-module='traffic'] .hs-run-meta {
+  color: var(--text-muted);
+  font-size: 0.69rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+[data-module='traffic'] .hs-run-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+
+[data-module='traffic'] .hs-run-kpi-box {
+  padding: 3px 4px;
+  border-radius: 6px;
+  background: var(--hs-fill);
+  display: grid;
+  gap: 1px;
+}
+
+[data-module='traffic'] .hs-run-kpi-box strong {
+  font-size: 0.74rem;
+}
+
+[data-module='traffic'] .hs-run-kpi-box span {
+  font-size: 0.63rem;
+  color: var(--text-muted);
+}
+
+[data-module='traffic'] .hs-run-kpi-red strong { color: var(--hs-red); }
+[data-module='traffic'] .hs-run-kpi-purple strong { color: var(--hs-purple); }
+[data-module='traffic'] .hs-run-kpi-yellow strong { color: var(--hs-yellow); }
+[data-module='traffic'] .hs-run-kpi-ldg strong { color: var(--accent); }
+
+[data-module='traffic'] .hs-shelf-table-wrap {
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--hs-line);
+  border-radius: 8px;
+  background: var(--hs-surface-sunken);
+  padding: 4px;
+}
+
+[data-module='traffic'] .hs-shelf-table-wrap .hs-table th,
+[data-module='traffic'] .hs-shelf-table-wrap .hs-table td {
+  padding: 3px 3px;
+  font-size: 0.68rem;
+}
+
+[data-module='traffic'] .hs-shelf-table-wrap .hs-table td:first-child {
+  max-width: 7.4rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Tab 2: Top-N Ranked Cluster Cards + Inline Event Inspector ---- */
+[data-module='traffic'] .hs-cluster-list {
+  display: grid;
+  gap: 6px;
+}
+
+[data-module='traffic'] .hs-cluster-card {
+  border: 1px solid var(--hs-line);
+  border-radius: 10px;
+  background: var(--hs-surface-sunken);
+  overflow: hidden;
+}
+
+[data-module='traffic'] .hs-cluster-card.is-selected {
+  border-color: var(--accent);
+}
+
+[data-module='traffic'] .hs-cluster-head {
+  width: 100%;
+  display: grid;
+  gap: 3px;
+  padding: 7px 9px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-module='traffic'] .hs-cluster-head:hover {
+  background: var(--hs-fill);
+}
+
+[data-module='traffic'] .hs-cluster-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+[data-module='traffic'] .hs-cluster-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+[data-module='traffic'] .hs-cluster-rank {
+  color: var(--text-muted);
+  font-size: 0.71rem;
+}
+
+[data-module='traffic'] .hs-cluster-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.69rem;
+}
+
+[data-module='traffic'] .hs-cluster-inline-insp {
+  display: grid;
+  gap: 6px;
+  padding: 8px 9px;
+  border-top: 1px solid var(--hs-line);
+  background: color-mix(in srgb, var(--bg-raised) 78%, transparent);
+}
+
+[data-module='traffic'] .hs-event-pinned {
+  display: grid;
+  gap: 6px;
+  padding: 8px 9px;
+  border: 1.5px solid var(--accent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--hs-surface-sunken));
+}
+
+[data-module='traffic'] .hs-tier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border: 1px solid var(--hs-line);
+  border-radius: 999px;
+  background: var(--hs-fill);
+  font-size: 0.67rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .hs-insp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .hs-insp-title {
+  font-size: 0.77rem;
+  color: var(--text);
+}
+
+[data-module='traffic'] .hs-ex-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+[data-module='traffic'] .hs-insp-kv {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 8px;
+  margin: 0;
+  font-size: 0.71rem;
+}
+
+[data-module='traffic'] .hs-insp-kv dt {
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .hs-insp-kv dd {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+[data-module='traffic'] .hs-replay-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding-top: 5px;
+  border-top: 1px solid var(--hs-line);
+}
+
+[data-module='traffic'] .hs-empty-note {
+  margin: 0;
+  padding: var(--space-3);
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 0.76rem;
+}
+
+[data-module='traffic'] .hs-empty-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  text-align: center;
+}
+
+[data-module='traffic'] .hs-empty-cta p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* ---- Tab 3: Delta KPIs (CRN Paired / Welch Unpaired 95% CI) ---- */
+[data-module='traffic'] .hs-delta-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+[data-module='traffic'] .hs-preset-pill {
+  min-height: 1.5rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--hs-edge);
+  border-radius: 999px;
+  background: var(--hs-fill);
+  color: var(--text);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+[data-module='traffic'] .hs-preset-pill:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--hs-fill-hover);
+}
+
+[data-module='traffic'] .hs-preset-pill.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+[data-module='traffic'] .hs-delta-wrap,
+[data-module='traffic'] .hs-matrix-wrap {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+[data-module='traffic'] .hs-delta-head {
+  display: grid;
+  gap: 3px;
+}
+
+[data-module='traffic'] .hs-delta-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 0.69rem;
+}
+
+[data-module='traffic'] .hs-ci-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+[data-module='traffic'] .hs-ci-badge.is-paired {
+  border: 1px solid color-mix(in srgb, var(--hs-green) 60%, transparent);
+  background: color-mix(in srgb, var(--hs-green) 14%, transparent);
+  color: var(--hs-green);
+}
+
+[data-module='traffic'] .hs-ci-badge.is-welch {
+  border: 1px solid color-mix(in srgb, var(--hs-yellow) 60%, transparent);
+  background: color-mix(in srgb, var(--hs-yellow) 14%, transparent);
+  color: var(--hs-yellow);
+}
+
+[data-module='traffic'] .hs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+}
+
+[data-module='traffic'] .hs-table th,
+[data-module='traffic'] .hs-table td {
+  padding: 4px 5px;
+  border-bottom: 1px solid var(--hs-line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+[data-module='traffic'] .hs-table thead th {
+  color: var(--text-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .hs-num-col {
+  text-align: right;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .hs-metric-sub {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.65rem;
+}
+
+[data-module='traffic'] .hs-verdict {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .hs-verdict-good {
+  border: 1px solid color-mix(in srgb, var(--hs-delta-good) 65%, transparent);
+  background: color-mix(in srgb, var(--hs-delta-good) 16%, transparent);
+  color: color-mix(in srgb, #0284c7 75%, var(--text));
+}
+
+[data-module='traffic'] .hs-verdict-bad {
+  border: 1px solid color-mix(in srgb, var(--hs-delta-bad) 65%, transparent);
+  background: color-mix(in srgb, var(--hs-delta-bad) 16%, transparent);
+  color: var(--hs-delta-bad);
+}
+
+[data-module='traffic'] .hs-verdict-neutral {
+  border: 1px solid var(--hs-line);
+  background: var(--hs-fill);
+  color: var(--text-muted);
+}
+
+/* ---- Tab 4: Two-Corridor Vertical Profiles (Stacked Full-Width inside Right Drawer) ---- */
+[data-module='traffic'] .hs-vert-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+
+[data-module='traffic'] .hs-vert-toolbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+[data-module='traffic'] .hs-vert-toolbar-actions [hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .hs-vert-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.71rem;
+  line-height: 1.3;
+  min-width: 0;
+}
+
+[data-module='traffic'] .hs-vert-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+[data-module='traffic'] .hs-vert-card {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 5px 7px;
+  border: 1px solid var(--hs-line);
+  border-radius: 8px;
+  background: var(--hs-surface-sunken);
+}
+
+[data-module='traffic'] .hs-vert-card[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .hs-vert-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+[data-module='traffic'] .hs-vert-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+[data-module='traffic'] .hs-vert-solo-btn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+[data-module='traffic'] .hs-vert-solo-btn.is-active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--text);
+}
+
+[data-module='traffic'] .hs-vert-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+[data-module='traffic'] .hs-vert-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+[data-module='traffic'] .hs-vert-swatch.is-runway {
+  background: #38bdf8;
+}
+
+[data-module='traffic'] .hs-vert-swatch.is-downwind {
+  background: #34d399;
+}
+
+[data-module='traffic'] .hs-vert-title {
+  color: var(--text);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+[data-module='traffic'] .hs-vert-stat {
+  color: var(--text-muted);
+  font-size: 0.69rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .hs-vert-canvas {
+  display: block;
+  width: 100%;
+  height: 174px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+[data-module='traffic'] .is-vert-expanded .hs-vert-canvas {
+  height: clamp(220px, calc((100dvh - 21rem) / 2), 380px);
+}
+
+[data-module='traffic'] .is-vert-solo .hs-vert-canvas {
+  height: clamp(320px, calc(100dvh - 18.5rem), 660px);
+}
+
+[data-module='traffic'] .hs-vert-readout {
+  min-height: 36px;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--hs-line);
+  border-radius: 6px;
+  background: var(--hs-surface-sunken);
+  color: var(--text-muted);
+  font-size: 0.71rem;
+  line-height: 1.35;
+}
+
+[data-module='traffic'] .hs-vert-readout strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+[data-module='traffic'] .hs-vert-readout-cue {
+  color: var(--text);
+  font-weight: 600;
+}
+
+[data-module='traffic'] .hs-vert-pocket {
+  margin-top: 8px;
+}
+
+[data-module='traffic'] .hs-vert-pocket[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .hs-vert-pocket-loc {
+  margin: 0 0 6px;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+}
+
+[data-module='traffic'] .hs-vert-pocket-empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+/* ---- Tab 5: Interactive Fleet-Mix Matrix ---- */
+[data-module='traffic'] .hs-matrix-bar {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+[data-module='traffic'] .hs-matrix-bar .hs-seg-group {
+  display: flex;
+  flex-wrap: wrap;
+  border-radius: 10px;
+}
+
+[data-module='traffic'] .hs-matrix-hint {
+  color: var(--text-muted);
+  font-size: 0.69rem;
+}
+
+[data-module='traffic'] .hs-matrix-table th {
+  white-space: nowrap;
+  padding: 3px 2px;
+}
+
+[data-module='traffic'] .hs-matrix-td {
+  padding: 2px;
+}
+
+[data-module='traffic'] .hs-matrix-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 2.05rem;
+  min-height: 2.15rem;
+  padding: 2px 2px;
+  border: 1px solid var(--hs-line);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 0.69rem;
+  cursor: pointer;
+}
+
+[data-module='traffic'] .hs-matrix-cell:hover {
+  border-color: var(--accent);
+}
+
+[data-module='traffic'] .hs-matrix-cell.is-selected {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+[data-module='traffic'] .hs-matrix-sub {
+  color: var(--text-muted);
+  font-size: 0.61rem;
+}
+
+[data-module='traffic'] .hs-matrix-empty {
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* ---- Bottom-Center Single-Row Live Replay HUD Pill (2D & 3D) ---- */
+[data-module='traffic'] .hs-replay-banner {
+  position: absolute;
+  z-index: 11;
+  bottom: var(--space-3);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px 8px;
+  max-width: calc(100% - 2 * var(--space-3));
+  padding: 5px 10px;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 65%, var(--hs-edge));
+  border-radius: 999px;
+  background: var(--hs-surface);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 8px 26px rgb(0 0 0 / 0.44);
+  pointer-events: auto;
+}
+
+/* Keep Replay HUD cleanly above the 3D camera bar when 3D view is showing */
+[data-module='traffic'] .traffic:has(.traffic-3d:not([hidden])) .hs-replay-banner {
+  bottom: 5.25rem;
+}
+
+/* Suppress idle "Press Play" hint & live-circuit tally strip while static Hot-Spot map or Replay HUD is active */
+[data-module='traffic'] .traffic:has(.hs-ribbon-wrap:not([hidden])) .traffic-hint,
+[data-module='traffic'] .traffic:has(.hs-replay-banner:not([hidden])) .traffic-hint {
+  display: none;
+}
+
+[data-module='traffic'] .traffic:has(.hs-ribbon-wrap:not([hidden])) .bar-row.bar-tally {
+  display: none;
+}
+
+[data-module='traffic'] .traffic:has(.hs-replay-banner:not([hidden])) .traffic-toast {
+  bottom: 6.2rem;
+}
+
+[data-module='traffic'] .traffic:has(.traffic-3d:not([hidden])):has(.hs-replay-banner:not([hidden])) .traffic-toast {
+  bottom: 10.5rem;
+}
+
+[data-module='traffic'] .hs-replay-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hs-red);
+  flex: none;
+}
+
+[data-module='traffic'] .hs-replay-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .hs-replay-cpa {
+  padding: 1px 7px;
+  border: 1px solid var(--hs-line);
+  border-radius: 999px;
+  background: var(--hs-surface-sunken);
+  color: var(--text);
+  font-size: 0.71rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .hs-replay-cpa.is-imminent {
+  border-color: var(--hs-red);
+  color: var(--hs-red);
+}
+
+[data-module='traffic'] .hs-replay-status {
+  padding: 1px 7px;
+  border: 1px solid var(--hs-line);
+  border-radius: 999px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .hs-replay-status.is-ok {
+  border-color: rgba(34, 197, 94, 0.45);
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+}
+
+[data-module='traffic'] .hs-replay-status.is-warn {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+
+[data-module='traffic'] .hs-replay-views {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 6px;
+  border-left: 1px solid var(--hs-line);
+}
+
+[data-module='traffic'] .hs-replay-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 6px;
+  border-left: 1px solid var(--hs-line);
+}
+
+/* ---- Desktop Clearance for Widened Right Inspector & Ribbon (top bar stays full-width above columns) ---- */
+@media (min-width: 901px) {
+  [data-module='traffic'] .traffic.is-hotspot-inspector .traffic-col-routes:not(.is-collapsed) {
+    width: clamp(14.5rem, 18vw, 19.5rem);
+  }
+
+  [data-module='traffic'] .traffic.is-hotspot-inspector .traffic-col-aircraft:not(.is-collapsed) {
+    width: clamp(21.5rem, 28vw, 24.5rem);
+  }
+
+  [data-module='traffic'] .hs-ribbon-wrap {
+    top: var(--hs-topbar-top, calc(var(--traffic-topbar-h, 52px) + 12px));
+    left: calc(clamp(16rem, 20vw, 22rem) + var(--space-4));
+    right: calc(clamp(16rem, 20vw, 22rem) + var(--space-4));
+  }
+
+  [data-module='traffic'] .traffic.is-hotspot-inspector .hs-ribbon-wrap {
+    left: calc(clamp(14.5rem, 18vw, 19.5rem) + var(--space-4));
+    right: calc(clamp(21.5rem, 28vw, 24.5rem) + var(--space-4));
+  }
+
+  [data-module='traffic'] .traffic:has(.traffic-col-routes.is-collapsed) .hs-ribbon-wrap {
+    left: 6rem;
+  }
+
+  [data-module='traffic'] .traffic:has(.traffic-col-aircraft.is-collapsed) .hs-ribbon-wrap {
+    right: 16.5rem;
+  }
+
+  /* Wide 50/50 Split mode for enlarged Vert side profiles beside the top-down 2D heat map */
+  [data-module='traffic'] .traffic.is-hotspot-inspector.is-hotspot-wide .traffic-col-aircraft:not(.is-collapsed) {
+    width: clamp(28rem, 48vw, 56rem);
+  }
+
+  [data-module='traffic'] .traffic.is-hotspot-inspector.is-hotspot-wide .hs-ribbon-wrap {
+    right: calc(clamp(28rem, 48vw, 56rem) + var(--space-4));
+  }
+}
+
+@media (min-width: 641px) and (max-width: 900px) {
+  [data-module='traffic'] .hs-ribbon-wrap {
+    right: 16rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-module='traffic'] .hs-dropzone,
+  [data-module='traffic'] .hs-prog-fill,
+  [data-module='traffic'] .hs-run-card {
+    transition: none;
+  }
+}
+
+:root[data-motion='reduced'] [data-module='traffic'] .hs-dropzone,
+:root[data-motion='reduced'] [data-module='traffic'] .hs-prog-fill,
+:root[data-module='traffic'] .hs-run-card {
+  transition: none;
+}
+
+
+/* ---- Pilot OODA skill badges, per-card override, Tower Freq drawer & Hot-Spot KPIs (TR-259) ---- */
+[data-module='traffic'] .traffic-slot-left-extras {
+  display: grid;
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .pilot-skill-badge {
+  display: inline-block;
+  padding: 0.08rem 0.34rem;
+  border-radius: 999px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.66rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+
+[data-module='traffic'] .pilot-skill-badge.skill-phase2_solo {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+
+[data-module='traffic'] .pilot-skill-badge.skill-phase3_solo {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+}
+
+[data-module='traffic'] .pilot-skill-badge.skill-new_ip {
+  border-color: rgba(167, 139, 250, 0.55);
+  background: rgba(167, 139, 250, 0.16);
+  color: #c4b5fd;
+}
+
+[data-module='traffic'] .pilot-skill-badge.skill-exp_ip {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(52, 211, 153, 0.16);
+  color: #6ee7b7;
+}
+
+[data-module='traffic'] .aircraft-pilot-override {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-basis: 100%;
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+[data-module='traffic'] .aircraft-pilot-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.12rem 0.35rem;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  min-height: 0;
+  border-radius: 4px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+[data-module='traffic'] .tower-freq-panel .panel-toggle {
+  gap: 0.4rem;
+}
+
+[data-module='traffic'] .tower-freq-busy-pill {
+  margin-left: auto;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.67rem;
+  font-weight: 600;
+  background: rgba(167, 139, 250, 0.16);
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  color: #c4b5fd;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .tower-freq-busy-pill[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .tower-freq-hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+[data-module='traffic'] .tower-freq-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 13.5rem;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.25rem;
+}
+
+[data-module='traffic'] .tower-freq-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.28rem;
+  padding: 0.22rem 0.32rem;
+  border-radius: 5px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+[data-module='traffic'] .tower-freq-row.is-stepped {
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+[data-module='traffic'] .tower-freq-time {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.67rem;
+  color: var(--text-muted);
+  flex: none;
+}
+
+[data-module='traffic'] .tower-freq-speaker {
+  padding: 0.05rem 0.32rem;
+  border-radius: 999px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.66rem;
+  font-weight: 700;
+  flex: none;
+}
+
+[data-module='traffic'] .tower-freq-speaker.is-tower {
+  background: rgba(167, 139, 250, 0.22);
+  color: #c4b5fd;
+}
+
+[data-module='traffic'] .tower-freq-speaker.is-pilot {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+}
+
+[data-module='traffic'] .tower-freq-stepped {
+  padding: 0.04rem 0.3rem;
+  border-radius: 4px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+  font-weight: 700;
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  flex: none;
+}
+
+[data-module='traffic'] .tower-freq-text {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+[data-module='traffic'] .tower-freq-footer {
+  margin-top: 0.35rem;
+  padding-top: 0.28rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+[data-module='traffic'] .hs-run-pilot-kpis {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--hs-line);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+[data-module='traffic'] .hs-delta-pilot-kpis {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--hs-line);
+  border-radius: 6px;
+  background: var(--hs-surface-sunken);
+  font-size: 0.69rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+
+[data-module='traffic'] .hs-pilot-error-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.08rem 0.38rem;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.64rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* ---- TR-276 Phase 2: Single-Row Workspace Bar, Top Popovers, Edit Pattern, Clean View & Shelf Polish ---- */
+[data-module='traffic'] .bar-row.bar-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+@media (min-width: 1280px) {
+  [data-module='traffic'] .bar-row.bar-main {
+    flex-wrap: nowrap;
+    gap: 4px 6px;
+  }
+}
+
+[data-module='traffic'] .bar-zone {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+[data-module='traffic'] .bar-zone-modes {
+  flex: none;
+}
+
+[data-module='traffic'] .bar-zone-transport {
+  flex: 0 1 auto;
+  justify-content: center;
+}
+
+[data-module='traffic'] .bar-zone-tools {
+  flex: none;
+  justify-content: flex-end;
+}
+
+[data-module='traffic'] .bar-main button.ui-btn-compact,
+[data-module='traffic'] .bar-main .button.ui-btn-compact {
+  min-height: 1.85rem;
+  padding: 0.18rem 0.52rem;
+  font-size: 0.76rem;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .bar-main .bar-icon-btn {
+  padding: 0.18rem 0.42rem;
+}
+
+[data-module='traffic'] .bar-main .bar-speed-select {
+  min-height: 1.85rem;
+  padding: 0.14rem 0.42rem;
+  font-size: 0.76rem;
+}
+
+[data-module='traffic'] .bar-main .bar-clock {
+  margin: 0 2px;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .bar-main .bar-status {
+  margin: 0 2px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .bar-main .traffic-version-badge {
+  font-size: 0.68rem;
+  padding: 0.12rem 0.42rem;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .bar-main .bar-view-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+}
+
+[data-module='traffic'] .bar-main .bar-view-switch > legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .bar-main .bar-view-switch .choice-option span {
+  min-height: 1.52rem;
+  padding: 0.1rem 0.52rem;
+  font-size: 0.74rem;
+}
+
+[data-module='traffic'] .bar-popover-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+[data-module='traffic'] .bar-popover-btn[aria-expanded='true'],
+[data-module='traffic'] .bar-clean-btn.is-active,
+[data-module='traffic'] .bar-clean-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--text);
+}
+
+[data-module='traffic'] .bar-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+[data-module='traffic'] .bar-badge[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .bar-row.bar-tally {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  margin-top: 3px;
+  padding-top: 3px;
+  border-top: 1px solid var(--glass-line);
+  font-size: 0.71rem;
+  line-height: 1.2;
+}
+
+[data-module='traffic'] .bar-row.bar-tally[hidden] {
+  display: none;
+}
+
+/* Clean View (H shortcut / Clean toggle): hide side panels & tally for an unobstructed 3D/2D view. */
+[data-module='traffic'] .traffic.is-clean-view .traffic-col-routes,
+[data-module='traffic'] .traffic.is-clean-view .traffic-col-aircraft,
+[data-module='traffic'] .traffic.is-clean-view .bar-tally,
+[data-module='traffic'] .traffic.is-clean-view .traffic-cam-hint {
+  display: none;
+}
+
+/* Edit Pattern header at top of left column in normal flow (no sticky overlap) */
+[data-module='traffic'] .edit-pattern-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--glass-line);
+}
+
+[data-module='traffic'] .grob-src {
+  min-width: 24px;
+  min-height: 24px;
+}
+
+[data-module='traffic'] .edit-pattern-bar .ui-pill-group {
+  flex: 1 1 auto;
+}
+
+/* Top-bar floating popovers (direct children of .traffic so backdrop-filter never traps position:fixed) */
+[data-module='traffic'] .traffic-popover {
+  position: fixed;
+  z-index: 60;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px;
+  background: var(--glass-popover);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.55);
+}
+
+[data-module='traffic'] .traffic-popover[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .traffic-popover-display {
+  width: min(23rem, calc(100vw - 24px));
+}
+
+[data-module='traffic'] .traffic-popover-graphics {
+  width: min(21rem, calc(100vw - 24px));
+}
+
+[data-module='traffic'] .traffic-popover-comms {
+  width: min(27rem, calc(100vw - 24px));
+}
+
+[data-module='traffic'] .traffic-popover-settings {
+  width: min(28rem, calc(100vw - 24px));
+}
+
+[data-module='traffic'] .traffic-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--glass-line);
+}
+
+[data-module='traffic'] .traffic-popover-title {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+[data-module='traffic'] .traffic-popover-body {
+  padding: 10px 12px 12px;
+  display: grid;
+  gap: 8px;
+}
+
+[data-module='traffic'] .traffic-layer-presets {
+  display: grid;
+  gap: var(--space-1);
+}
+
+[data-module='traffic'] .traffic-graphics-stack,
+[data-module='traffic'] .bar-graphics-content {
+  display: grid;
+  gap: 10px;
+}
+
+[data-module='traffic'] .bar-look-section {
+  display: grid;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--glass-line);
+}
+
+/* Flush searchable Traffic settings inside top-bar Settings popover */
+[data-module='traffic'] .traffic-popover-settings > .panel {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-module='traffic'] .traffic-popover-settings > .panel > .panel-header {
+  padding: 6px 8px 0;
+}
+
+[data-module='traffic'] .traffic-popover-settings .settings-filter-input {
+  width: 100%;
+  border: 1px solid var(--glass-edge);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.06);
+  color: var(--text);
+}
+
+/* Hot-Spot Inspector tabs upgraded to ui-kit/tabs.js */
+[data-module='traffic'] .hs-tablist.ui-tablist {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--hs-line);
+  border-radius: 10px;
+  background: var(--hs-surface-sunken);
+}
+
+[data-module='traffic'] .hs-tablist.ui-tablist .ui-tab {
+  min-height: 1.65rem;
+  padding: 0.14rem 0.25rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.71rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .hs-tablist.ui-tablist .ui-tab:hover {
+  color: var(--text);
+  background: var(--hs-fill);
+}
+
+[data-module='traffic'] .hs-tablist.ui-tablist .ui-tab[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+/* Hot-Spot Shelf card sibling select + collapsible Details (Defect #2 fixed) */
+[data-module='traffic'] .hs-run-select-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 1.7rem;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-module='traffic'] .hs-run-select-btn:hover {
+  border-color: var(--hs-edge);
+  background: var(--hs-fill);
+}
+
+[data-module='traffic'] .hs-run-active-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--hs-edge);
+}
+
+[data-module='traffic'] .hs-run-select-btn.is-active .hs-run-active-dot {
+  background: var(--accent);
+}
+
+[data-module='traffic'] .hs-run-title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .hs-run-details-btn {
+  justify-self: start;
+  min-height: 1.5rem;
+  padding: 0.12rem 0.5rem;
+  border: 1px solid var(--hs-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.69rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[data-module='traffic'] .hs-run-details-btn:hover,
+[data-module='traffic'] .hs-run-details-btn[aria-expanded='true'] {
+  border-color: var(--hs-edge);
+  color: var(--text);
+  background: var(--hs-fill);
+}
+
+[data-module='traffic'] .hs-run-pilot-kpis[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .hs-run-pilot-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+[data-module='traffic'] .hs-run-detail-chip {
+  padding: 2px 6px;
+  border: 1px solid var(--hs-line);
+  border-radius: 6px;
+  background: var(--hs-fill);
+  color: var(--text);
+  font-size: 0.66rem;
+}
+
+/* Native <dialog> Quick Browser Sweep (TR-276) */
+[data-module='traffic'] dialog.hs-sweep-dialog {
+  width: min(34rem, calc(100vw - 2rem));
+}
+
+[data-module='traffic'] .hs-sweep-primary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+
+[data-module='traffic'] .hs-sweep-launch-btn {
+  border-style: dashed;
+}
+
+/* TR-282 Pattern Design Briefing Slide <dialog> (ui-kit v2 Glass Cockpit Look B) */
+[data-module='traffic'] dialog.design-briefing-dialog {
+  width: min(62rem, calc(100vw - 2rem));
+  max-height: 92vh;
+}
+
+[data-module='traffic'] .design-briefing-dialog .ui-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+[data-module='traffic'] .design-briefing-dialog .ui-dialog-body > * {
+  flex: 0 0 auto;
+}
+
+[data-module='traffic'] .design-briefing-dialog .ui-tablist {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  overflow: visible;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+}
+
+[data-module='traffic'] .design-briefing-dialog .ui-tablist .ui-tab {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: normal;
+  line-height: 1.25;
+  text-align: center;
+}
+
+[data-module='traffic'] .design-briefing-dialog .ui-tablist .ui-tab:hover {
+  border-color: var(--glass-edge);
+  background: var(--glass-fill);
+  color: var(--text);
+}
+
+[data-module='traffic'] .design-briefing-dialog .ui-tablist .ui-tab[aria-selected='true'] {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--text);
+  font-weight: 700;
+}
+
+[data-module='traffic'] .design-briefing-dialog .ui-tablist .ui-tab[aria-selected='true']::after {
+  display: none;
+}
+
+[data-module='traffic'] .design-briefing-dialog .db-switcher .ui-tab[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+@media (max-width: 640px) {
+  [data-module='traffic'] .design-briefing-dialog .db-switcher {
+    grid-template-columns: 1fr;
+  }
+}
+
+[data-module='traffic'] .db-experimental {
+  margin: 0;
+}
+
+[data-module='traffic'] .db-tldr {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--glass-edge-strong);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+}
+
+[data-module='traffic'] .db-tldr-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .db-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+[data-module='traffic'] .db-pill-study {
+  background: var(--bg-raised);
+  color: var(--text-muted);
+}
+
+[data-module='traffic'] .db-pill-stack {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--text);
+}
+
+[data-module='traffic'] .db-pill-good {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+}
+
+[data-module='traffic'] .db-pill-warn {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.16);
+  color: #fde68a;
+}
+
+[data-module='traffic'] .db-tldr-text {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+[data-module='traffic'] .db-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+@media (max-width: 720px) {
+  [data-module='traffic'] .db-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+[data-module='traffic'] .db-kpi {
+  display: grid;
+  gap: 0.15rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-module='traffic'] .db-kpi-good {
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+[data-module='traffic'] .db-kpi-warn {
+  border-color: rgba(245, 158, 11, 0.48);
+}
+
+[data-module='traffic'] .db-kpi-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+[data-module='traffic'] .db-kpi-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+[data-module='traffic'] .db-kpi-delta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+[data-module='traffic'] .db-kpi-good .db-kpi-delta {
+  color: #86efac;
+}
+
+[data-module='traffic'] .db-kpi-warn .db-kpi-delta {
+  color: #fde68a;
+}
+
+[data-module='traffic'] .db-ohb-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .db-ohb-strip[hidden] {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  [data-module='traffic'] .db-ohb-strip {
+    grid-template-columns: 1fr;
+  }
+}
+
+[data-module='traffic'] .db-ohb-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.45rem var(--space-3);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-module='traffic'] .db-ohb-good {
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+[data-module='traffic'] .db-ohb-warn {
+  border-color: rgba(245, 158, 11, 0.48);
+}
+
+[data-module='traffic'] .db-ohb-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+[data-module='traffic'] .db-ohb-vals {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+[data-module='traffic'] .db-ohb-fuel {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+[data-module='traffic'] .db-ohb-good .db-ohb-fuel {
+  color: #86efac;
+}
+
+[data-module='traffic'] .db-ohb-warn .db-ohb-fuel {
+  color: #fde68a;
+}
+
+[data-module='traffic'] .db-slide-panel[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .db-slide-figure {
+  margin: 0;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius);
+  background: #07111c;
+  overflow: hidden;
+}
+
+[data-module='traffic'] .db-slide-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 26rem;
+  object-fit: contain;
+  background: #07111c;
+}
+
+[data-module='traffic'] .db-slide-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--glass-edge);
+  background: var(--bg-sunken);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+[data-module='traffic'] .db-slide-open {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .db-diff-wrap {
+  max-height: 22rem;
+  overflow: auto;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+}
+
+[data-module='traffic'] .db-diff-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-module='traffic'] .db-diff-table th,
+[data-module='traffic'] .db-diff-table td {
+  padding: 0.45rem 0.65rem;
+  border-bottom: 1px solid var(--glass-edge);
+  text-align: left;
+  vertical-align: top;
+}
+
+[data-module='traffic'] .db-diff-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-raised);
+  color: var(--text);
+  font-weight: 700;
+  z-index: 1;
+}
+
+[data-module='traffic'] .db-diff-scope {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .db-diff-muted {
+  color: var(--text-muted);
+}
+
+[data-module='traffic'] .db-diff-cand {
+  font-weight: 600;
+  color: var(--text);
+}
+
+[data-module='traffic'] .db-diff-chg {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+[data-module='traffic'] .db-diff-footnote {
+  margin: var(--space-2) 0 0;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+[data-module='traffic'] .db-why {
+  padding: var(--space-3);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+}
+
+[data-module='traffic'] .db-why-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+[data-module='traffic'] .db-why-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+[data-module='traffic'] .db-footer-lines {
+  margin-right: auto;
+}
+
+[data-module='traffic'] .db-footer-reset[hidden] {
+  display: none;
+}

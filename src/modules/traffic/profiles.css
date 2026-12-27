@@ -1,0 +1,97 @@
+/* "Profiles and notes" at the foot of the Traffic Sim's left column (profiles-panel.js). Closed until asked for, so
+   the first look is unchanged (R22). Kept in its own file so it doesn't touch traffic.css. */
+[data-module='traffic'] .profiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a long name can't make the column wider than the section (PR-02) */
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Names and sentences with a name in them break anywhere rather than run past the column (a 40-character name with no spaces). */
+[data-module='traffic'] .profiles :is(.profiles-message, .profiles-note, .profiles-skipped, .profiles-confirm, .profiles-confirm-text, .profiles-unreadable, .profiles-unreadable-text) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-module='traffic'] .profiles-field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+[data-module='traffic'] .profiles-field > label {
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .profiles-field input,
+[data-module='traffic'] .profiles-field select,
+[data-module='traffic'] .profiles-field textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* The same look as the route editor's boxes. */
+[data-module='traffic'] .profiles-field input,
+[data-module='traffic'] .profiles-field select,
+[data-module='traffic'] .profiles-field textarea {
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+}
+
+[data-module='traffic'] .profiles-field textarea {
+  resize: vertical;
+}
+
+[data-module='traffic'] .profiles-buttons,
+[data-module='traffic'] .profiles-confirm-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+[data-module='traffic'] .profiles-confirm {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .profiles-confirm[hidden],
+[data-module='traffic'] .profiles-skipped[hidden],
+[data-module='traffic'] .profiles-note[hidden] {
+  display: none;
+}
+
+[data-module='traffic'] .profiles-message,
+[data-module='traffic'] .profiles-note,
+[data-module='traffic'] .profiles-skipped {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .profiles-message:empty {
+  display: none;
+}
+
+[data-module='traffic'] .profiles-skipped {
+  padding-left: var(--space-4);
+}
+
+[data-module='traffic'] .profiles-unreadable {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='traffic'] .profiles-unreadable[hidden] {
+  display: none;
+}

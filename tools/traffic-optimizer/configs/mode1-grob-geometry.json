@@ -1,0 +1,38 @@
+{
+  "id": "mode1-grob",
+  "label": "Mode 1 — Practical Grob Geometry (Harvard & Policy Locked, TR-277)",
+  "params": {
+    "astra.patternAltFt": { "fixed": false, "min": 2900, "max": 3000, "step": 100 },
+    "astra.climbOutLevel": { "fixed": false },
+    "astra.climbOutLevelAltFt": { "fixed": false },
+    "astra.climbOutLevelSpeed": { "fixed": false },
+    "astra.straightInAltFt": { "fixed": false, "min": 2400, "max": 2800, "step": 100 },
+    "astra.patternDownwindOutFt": { "fixed": false },
+    "astra.squareLegFt": { "fixed": false },
+    "astra.fortyFiveLegMeetsFt": { "fixed": false },
+    "astra.crosswindTurnRule": { "fixed": false },
+    "astra.crosswindTurnAlongFt": { "fixed": false },
+    "astra.finalRollOutNm": { "fixed": false },
+    "astra.straightInBaseFt": { "fixed": false }
+  },
+  "nsga2": {
+    "popSize": 32,
+    "generations": 5,
+    "crossoverRate": 0.85
+  },
+  "pilotSeeds": [
+    {
+      "astra.crosswindTurnRule": "ground-point",
+      "astra.crosswindTurnAlongFt": 12000
+    },
+    {
+      "astra.climbOutLevel": "straight-to-pattern-height"
+    },
+    {
+      "astra.patternDownwindOutFt": 7595
+    },
+    {
+      "astra.finalRollOutNm": 1.0
+    }
+  ]
+}

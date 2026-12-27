@@ -1,0 +1,1082 @@
+/* The Debrief Viewer's screen (SPEC-debrief: The screen). Everything is scoped
+   to the debrief, so nothing here reaches another module. Colours and spacing
+   come from the ui-kit tokens. */
+
+[data-module='debrief'] .debrief {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  height: calc(100dvh - var(--header-height));
+  min-height: 32rem;
+  padding: var(--space-3);
+  box-sizing: border-box;
+}
+
+[data-module='debrief'] .debrief-col {
+  width: 17rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* A collapsed column keeps only its header button, and the map takes the room (#34). */
+[data-module='debrief'] .debrief-col.is-collapsed {
+  width: auto;
+}
+
+[data-module='debrief'] .debrief-col .panel {
+  margin: 0;
+}
+
+[data-module='debrief'] .debrief-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+/* The file input sits inside its label, hidden, so the label is the button and
+   the keyboard still reaches the input. */
+[data-module='debrief'] .file-button {
+  cursor: pointer;
+}
+
+[data-module='debrief'] .file-button:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+[data-module='debrief'] .file-button.is-disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+[data-module='debrief'] .debrief-busy:empty,
+[data-module='debrief'] .debrief-message[hidden] {
+  display: none;
+}
+
+[data-module='debrief'] .debrief-busy,
+[data-module='debrief'] .debrief-hint {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='debrief'] .debrief-message {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--bad);
+  background: var(--bg-sunken);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+[data-module='debrief'] .picker-table {
+  width: 100%;
+  margin-bottom: var(--space-2);
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+[data-module='debrief'] .picker-table th {
+  color: var(--text-muted);
+  font-weight: normal;
+  text-align: left;
+}
+
+[data-module='debrief'] .picker-table td {
+  padding: var(--space-1) 0;
+}
+
+[data-module='debrief'] .ship-name {
+  overflow-wrap: anywhere;
+}
+
+/* The one-line status opens the full status below it. */
+[data-module='debrief'] .flight-status {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-module='debrief'] .flight-status:not(:disabled)::after {
+  content: ' ›';
+  color: var(--accent);
+}
+
+[data-module='debrief'] .flight-status[aria-expanded='true']::after {
+  content: ' ⌄';
+}
+
+[data-module='debrief'] .flight-status:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+[data-module='debrief'] .status-details h3 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+
+[data-module='debrief'] .status-details ul {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='debrief'] .ship-swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  background: var(--ship);
+  vertical-align: -0.05rem;
+}
+
+/* #4 is white with a dark outline, as on the map (#29). */
+[data-module='debrief'] .ship-swatch.is-outlined {
+  box-shadow: 0 0 0 2px #02060a, 0 0 0 3px var(--border-strong);
+}
+
+/* Formation card and More detail */
+[data-module='debrief'] .formation-card {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+[data-module='debrief'] .formation-card li {
+  padding: var(--space-1) 0;
+}
+
+/* The words say it too; colour only backs them up. */
+[data-module='debrief'] .formation-card .tone-good span {
+  color: var(--good);
+}
+
+[data-module='debrief'] .formation-card .tone-caution span {
+  color: var(--caution);
+}
+
+[data-module='debrief'] .formation-card .tone-none span {
+  color: var(--text-muted);
+}
+
+/* The model wind under Lead's line: neutral and small, lined up under Lead's words. */
+[data-module='debrief'] .formation-card .lead-wind {
+  padding-top: 0;
+  padding-left: calc(0.75rem + var(--space-2));
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='debrief'] .more-detail h3,
+[data-module='debrief'] .more-detail h4 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+
+[data-module='debrief'] .more-detail h4 {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+[data-module='debrief'] .detail-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-module='debrief'] .detail-lines li {
+  padding: 0.125rem 0;
+}
+
+/* Stage: toolbar, map, playback bar */
+[data-module='debrief'] .debrief-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 0;
+}
+
+[data-module='debrief'] .debrief-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+/* Why 3D can't start: on its own line under the 2D | 3D switch and the other buttons, in the
+   toolbar, so it's by the switch that was pressed (RC-3). */
+[data-module='debrief'] .debrief-view-message {
+  order: 1;
+  flex: 1 0 100%;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-left: 3px solid var(--bad);
+  background: var(--bg-sunken);
+  font-size: var(--text-sm);
+}
+
+[data-module='debrief'] .debrief-menu {
+  position: relative;
+}
+
+[data-module='debrief'] .menu-button::after {
+  content: ' ▾';
+}
+
+[data-module='debrief'] .debrief-menu-body[hidden] {
+  display: none;
+}
+
+[data-module='debrief'] .debrief-menu-body {
+  position: absolute;
+  /* Above the line under the map (.map-credit, 2), so the line never covers an open menu. */
+  z-index: 3;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(12rem, 1fr));
+  gap: var(--space-1) var(--space-4);
+  align-items: center;
+  min-width: 14rem;
+  max-height: calc(100vh - 12rem);
+  overflow-y: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow);
+}
+
+[data-module='debrief'] .debrief-map-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+  overflow: hidden;
+}
+
+[data-module='debrief'] .debrief-map {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* In 3D, three.js draws the picture on a WebGL canvas under the view's own
+   canvas, which carries the labels and takes the mouse. */
+[data-module='debrief'] .debrief-3d {
+  position: relative;
+  z-index: 1;
+}
+
+[data-module='debrief'] .debrief-3d-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* The 3D camera bar (view3d/camera-bar.js, DB-22): the Traffic sim's two-row pill bar over the bottom of the picture. */
+[data-module='debrief'] .debrief-cam-bar {
+  position: absolute;
+  z-index: 2;
+  bottom: var(--space-2);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  max-width: calc(100% - var(--space-4));
+  padding: 6px 12px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 8px;
+  background: rgb(13 17 23 / 0.88);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.5);
+  user-select: none;
+}
+
+[data-module='debrief'] .debrief-cam-bar[hidden],
+[data-module='debrief'] .debrief-cam-group[hidden] {
+  display: none;
+}
+
+[data-module='debrief'] .debrief-cam-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+[data-module='debrief'] .debrief-cam-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.05);
+}
+
+[data-module='debrief'] .debrief-cam-pill {
+  appearance: none;
+  padding: 3px 9px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+[data-module='debrief'] .debrief-cam-pill:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+
+[data-module='debrief'] .debrief-cam-pill[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+}
+
+[data-module='debrief'] .debrief-cam-pill:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+[data-module='debrief'] .debrief-cam-hint {
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+[data-module='debrief'] .debrief-cam-kbd {
+  display: inline-block;
+  padding: 1px 4px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.3);
+  color: var(--text);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+[data-module='debrief'] .debrief-cam-note {
+  color: #fbbf24;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+}
+
+[data-module='debrief'] .debrief-cam-note:empty {
+  display: none;
+}
+
+[data-module='debrief'] .debrief-3d[hidden] + .debrief-3d-picture,
+[data-module='debrief'] .debrief-map[hidden],
+[data-module='debrief'] .debrief-toolbar [hidden],
+[data-module='debrief'] .map-credit.is-3d {
+  display: none;
+}
+
+[data-module='debrief'] .view-switch {
+  margin: 0;
+}
+
+[data-module='debrief'] .debrief-empty {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: var(--space-5);
+  color: var(--text-muted);
+  text-align: center;
+  pointer-events: none;
+}
+
+[data-module='debrief'] .debrief-empty[hidden] {
+  display: none;
+}
+
+[data-module='debrief'] .playback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/* The METAR line under the playback bar; its edge shows the flight category. */
+[data-module='debrief'] .debrief-metar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  padding: var(--space-1) var(--space-2);
+  border-left: 3px solid var(--border);
+  background: var(--bg-sunken);
+  font-size: var(--text-sm);
+}
+
+[data-module='debrief'] .debrief-metar[hidden] {
+  display: none;
+}
+
+[data-module='debrief'] .debrief-metar[data-category='VFR'] {
+  border-left-color: var(--good);
+}
+
+[data-module='debrief'] .debrief-metar[data-category='MVFR'] {
+  border-left-color: var(--caution);
+}
+
+[data-module='debrief'] .debrief-metar[data-category='IFR'],
+[data-module='debrief'] .debrief-metar[data-category='LIFR'] {
+  border-left-color: var(--bad);
+}
+
+[data-module='debrief'] .debrief-metar-raw {
+  display: block;
+  margin-top: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+[data-module='debrief'] .playback-play {
+  min-width: 3rem;
+}
+
+[data-module='debrief'] .playback select {
+  font: inherit;
+}
+
+[data-module='debrief'] .playback-scrubber {
+  flex: 1;
+  min-width: 8rem;
+}
+
+[data-module='debrief'] .playback-times {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+[data-module='debrief'] .playback-time-second {
+  color: var(--text-muted);
+}
+
+/* Debrief settings (standards-panel.js): ui-kit's settings menu, with the numbers in a column */
+[data-module='debrief'] .standards-panel,
+[data-module='debrief'] .more-detail {
+  margin-top: var(--space-3);
+}
+
+[data-module='debrief'] .standards-summary {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+[data-module='debrief'] .standards-group .control-number {
+  display: grid;
+  grid-template-columns: 1fr 5.5rem auto;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+}
+
+[data-module='debrief'] .standards-group .control-number input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+[data-module='debrief'] .standards-group .control-message {
+  grid-column: 1 / -1;
+}
+
+/* DFPs */
+[data-module='debrief'] .dfp-panel {
+  margin-top: var(--space-4);
+}
+
+[data-module='debrief'] .dfp-head {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+[data-module='debrief'] .dfp-head .button {
+  padding-inline: var(--space-2);
+}
+
+[data-module='debrief'] .dfp-head h2 {
+  margin: 0 auto 0 0;
+  font-size: var(--text-md);
+}
+
+[data-module='debrief'] .dfp-list {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-module='debrief'] .dfp-row + .dfp-row {
+  border-top: 1px solid var(--border);
+}
+
+[data-module='debrief'] .dfp-line {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+[data-module='debrief'] .dfp-go,
+[data-module='debrief'] .dfp-edit,
+[data-module='debrief'] .link-button {
+  min-height: 2rem;
+  border: 0;
+  background: none;
+  color: var(--accent-strong);
+  font: inherit;
+  cursor: pointer;
+}
+
+[data-module='debrief'] .dfp-go {
+  flex: 1;
+  display: flex;
+  gap: var(--space-2);
+  justify-content: space-between;
+  min-width: 0;
+  padding: var(--space-1) 0;
+  text-align: left;
+}
+
+[data-module='debrief'] .dfp-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-module='debrief'] .dfp-time {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+[data-module='debrief'] .dfp-edit {
+  font-size: var(--text-sm);
+  text-decoration: underline;
+}
+
+[data-module='debrief'] .dfp-details {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0 0 var(--space-3);
+}
+
+[data-module='debrief'] .dfp-details input,
+[data-module='debrief'] .dfp-details textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+
+[data-module='debrief'] .dfp-details .button {
+  justify-self: start;
+  margin-top: var(--space-2);
+}
+
+/* GPS puck (DB-23) */
+[data-module='debrief'] .puck-panel {
+  margin-top: var(--space-3);
+}
+
+[data-module='debrief'] .puck-panel[hidden] {
+  display: none;
+}
+
+[data-module='debrief'] .puck-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+[data-module='debrief'] .puck-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+[data-module='debrief'] .puck-row select {
+  flex: 0 0 auto;
+  width: 8.5em;
+  max-width: 60%;
+}
+
+/* GPS source: one block per ship, the puck (DB-23) and timestamps (DB-25) */
+[data-module='debrief'] .puck-ship-block {
+  display: grid;
+  gap: var(--space-1);
+}
+
+[data-module='debrief'] .puck-ship-block + .puck-ship-block {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+[data-module='debrief'] .puck-ship-block {
+  min-width: 0;
+}
+
+[data-module='debrief'] .puck-ship-block .puck-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-items: end;
+  column-gap: var(--space-2);
+}
+
+/* Timestamps: the label over a full-width menu, so "Snapped to GPS second (auto)" reads whole in the narrow column */
+[data-module='debrief'] .puck-ship-block .puck-row.puck-row-stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-module='debrief'] .puck-ship-block .puck-row > span:first-child {
+  justify-self: start;
+  white-space: nowrap;
+}
+
+[data-module='debrief'] .puck-ship-block .puck-row select {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+[data-module='debrief'] .puck-row input[type='number'] {
+  flex: 0 0 auto;
+  width: 4.5em;
+  max-width: 100%;
+}
+
+[data-module='debrief'] .puck-found {
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* Altitude check (DB-28): the ship's check line under its Altitude menu */
+[data-module='debrief'] .puck-alt-check {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='debrief'] .puck-ship {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Save, open, CSV */
+[data-module='debrief'] .file-panel {
+  margin-top: var(--space-3);
+}
+
+[data-module='debrief'] .file-panel h3 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+
+[data-module='debrief'] .example-files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-module='debrief'] .link-button {
+  padding: 0;
+  text-align: left;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+[data-module='debrief'] .dfp-go:disabled,
+[data-module='debrief'] .link-button:disabled {
+  color: var(--text-faint);
+  cursor: default;
+}
+
+[data-module='debrief'] .map-credit {
+  position: absolute;
+  z-index: 2;
+  right: var(--space-1);
+  bottom: var(--space-1);
+  max-width: calc(100% - var(--space-2));
+  margin: 0;
+  padding: 0 var(--space-1);
+  border-radius: 4px;
+  background: rgb(2 6 10 / 0.7);
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  pointer-events: none;
+}
+
+/* The 3D terrain's credit lines (DB-27) sit at the top right, clear of the camera bar over the bottom of the picture. */
+[data-module='debrief'] .map-credit.debrief-credit-3d {
+  top: var(--space-1);
+  bottom: auto;
+  max-width: 60%;
+  text-align: right;
+}
+
+[data-module='debrief'] .debrief-menu-body > * {
+  min-width: 0;
+}
+
+[data-module='debrief'] .debrief-menu-body select {
+  max-width: 100%;
+}
+
+/* The Weather menu is the tallest, so its rows sit closer: no space under each control (the grid's gap is the space). */
+[data-module='debrief'] .debrief-menu-body.is-compact {
+  row-gap: var(--space-2);
+}
+
+[data-module='debrief'] .debrief-menu-body.is-compact .control {
+  margin: 0;
+}
+
+/* From the 1280 px floor the map is at least 688 px wide, so the Weather menu takes wider columns: its labels stay on one line, which is most of its height. */
+@media (min-width: 1280px) {
+  [data-module='debrief'] .debrief-menu-body.is-compact {
+    grid-template-columns: repeat(2, minmax(15rem, 1fr));
+  }
+}
+
+/* One cell of a menu holding an item and what belongs to it (its opacity, its status line). */
+[data-module='debrief'] .debrief-menu-cell {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+
+/* A small line that spans both columns of a menu (why the wind arrows show nothing). */
+[data-module='debrief'] .debrief-menu-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* A group that spans both columns of a menu (the chart alignment). */
+[data-module='debrief'] .debrief-menu-wide {
+  grid-column: 1 / -1;
+}
+
+[data-module='debrief'] .debrief-menu-wide > summary {
+  cursor: pointer;
+  padding-block: var(--space-1);
+}
+
+[data-module='debrief'] .debrief-menu-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(12rem, 1fr));
+  gap: var(--space-1) var(--space-4);
+  align-items: center;
+}
+/* The tennis ball's panel in the Formation column. */
+[data-module='debrief'] .tennis-panel[hidden] {
+  display: none;
+}
+
+[data-module='debrief'] .tennis-panel {
+  margin-top: var(--space-3);
+}
+
+[data-module='debrief'] .tennis-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+[data-module='debrief'] .tennis-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+[data-module='debrief'] .tennis-status {
+  margin: var(--space-2) 0 var(--space-1);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+[data-module='debrief'] .tennis-status.tone-good {
+  color: var(--good);
+}
+
+[data-module='debrief'] .tennis-status.tone-caution {
+  color: var(--caution);
+}
+
+[data-module='debrief'] .tennis-status.tone-bad {
+  color: var(--bad);
+}
+
+[data-module='debrief'] .tennis-lines {
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+[data-module='debrief'] .tennis-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-3);
+}
+
+/* The simulated drop's box in the Formation column (DB-36), laid out as the tennis ball's. */
+[data-module='debrief'] .drop-panel[hidden],
+[data-module='debrief'] .drop-panel [hidden] {
+  display: none;
+}
+
+[data-module='debrief'] .drop-panel {
+  margin-top: var(--space-3);
+}
+
+[data-module='debrief'] .drop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+[data-module='debrief'] .drop-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+[data-module='debrief'] .drop-status {
+  margin: var(--space-2) 0 var(--space-1);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+[data-module='debrief'] .drop-status.tone-good {
+  color: var(--good);
+}
+
+[data-module='debrief'] .drop-status.tone-caution {
+  color: var(--caution);
+}
+
+[data-module='debrief'] .drop-status.tone-bad {
+  color: var(--bad);
+}
+
+[data-module='debrief'] .drop-lines {
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+[data-module='debrief'] .drop-lines li + li {
+  margin-top: var(--space-1);
+}
+
+[data-module='debrief'] .drop-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-3);
+}
+
+[data-module='debrief'] .drop-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+
+[data-module='debrief'] .drop-at {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+[data-module='debrief'] .drop-at input {
+  width: 8rem;
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+  color: var(--text);
+  font: inherit;
+}
+
+[data-module='debrief'] .drop-at .control-message {
+  flex-basis: 100%;
+}
+
+[data-module='debrief'] .drop-group {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+[data-module='debrief'] .drop-group h3 {
+  margin: 0;
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-muted);
+}
+
+[data-module='debrief'] .drop-note {
+  margin: var(--space-1) 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+[data-module='debrief'] .drop-more {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+[data-module='debrief'] .drop-more > summary {
+  cursor: pointer;
+  padding-block: var(--space-1);
+}
+
+/* The map waits for the tap that places the drop's point of impact. */
+[data-module='debrief'] canvas.is-placing,
+[data-module='debrief'] canvas.is-placing.is-dragging {
+  cursor: crosshair;
+}
+
+/* The one "on" look (accent edge and a light accent tint): Place on map while it waits for the tap. */
+[data-module='debrief'] .drop-panel .button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: rgb(66 191 233 / 0.16);
+}
+
+[data-module='debrief'] .drop-controls .control {
+  min-width: 0;
+}
+
+[data-module='debrief'] .drop-controls .drop-wide {
+  grid-column: 1 / -1;
+}
+
+[data-module='debrief'] .drop-controls select {
+  width: 100%;
+  min-width: 0;
+}
+
+[data-module='debrief'] .drop-controls input[type='number'] {
+  width: 4.5em;
+  min-width: 0;
+}
+
+/* Large exercises (DB-37): the flights' call signs and aircraft, one Formation block per flight, the camera's flight pills
+   and the Drop box's Ship list for an exercise. A four-ship load shows none of these. */
+[data-module='debrief'] .crew-box {
+  margin: var(--space-2) 0;
+  font-size: var(--text-sm);
+}
+
+[data-module='debrief'] .crew-box[hidden],
+[data-module='debrief'] .flight-blocks[hidden],
+[data-module='debrief'] .debrief-cam-flights[hidden],
+[data-module='debrief'] .drop-ship > [hidden] {
+  display: none;
+}
+
+[data-module='debrief'] .crew-box summary {
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+[data-module='debrief'] .crew-table input,
+[data-module='debrief'] .crew-table select {
+  width: 100%;
+  min-width: 0;
+}
+
+[data-module='debrief'] .crew-table td,
+[data-module='debrief'] .crew-table th {
+  padding-right: var(--space-1);
+}
+
+[data-module='debrief'] .crew-table .crew-flight {
+  text-align: center;
+}
+
+/* The call sign box stays short (16 characters at most) so the aircraft names show whole in the Flight column. */
+[data-module='debrief'] .crew-table input {
+  width: 4.75rem;
+}
+
+[data-module='debrief'] .flight-blocks {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+/* The swatch and call sign sit together on the left, as the other panels' titles do; the arrow stays on the right. */
+[data-module='debrief'] .flight-block .panel-toggle {
+  font-size: var(--text-sm);
+  justify-content: flex-start;
+  gap: var(--space-2);
+  text-align: left;
+}
+
+[data-module='debrief'] .flight-block .panel-toggle::after {
+  margin-left: auto;
+}
+
+[data-module='debrief'] .flight-block-swatch {
+  display: inline-flex;
+}
+
+[data-module='debrief'] .debrief-cam-flights {
+  display: contents;
+}
+
+[data-module='debrief'] .drop-ship {
+  display: contents;
+}

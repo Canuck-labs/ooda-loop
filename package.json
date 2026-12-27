@@ -1,0 +1,32 @@
+{
+  "name": "ooda-loop",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "version": "2.5.0",
+  "description": "OODA LOOP: T-6 debrief and flight-training tools that run in any browser",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node tools/check-size.mjs dist",
+    "preview": "vite preview",
+    "test": "node tools/unit-tests.mjs",
+    "typecheck": "tsc -p jsconfig.json",
+    "test:e2e": "playwright test",
+    "test:signoff": "node tools/unit-tests.mjs --all",
+    "test:e2e:signoff": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "fast-check": "4.11.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  },
+  "dependencies": {
+    "three": "0.187.0",
+    "uplot": "1.6.32"
+  }
+}
