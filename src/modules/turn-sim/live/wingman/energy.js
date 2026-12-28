@@ -49,7 +49,7 @@ export function walkingPaceFtps() {
 
 /**
  * Single source of truth for the clamped turning-rejoin 3D slant decision point (ft), reading `rejoin?.decisionFt`
- * with fallback to `moves.js` `TRJ_DECISION_FT_DEFAULT` (200 ft) within `TRJ_DECISION_FT_RANGE` ([60, 250] ft).
+ * with fallback to `moves.js` `TRJ_DECISION_FT_DEFAULT` (190 ft) within `TRJ_DECISION_FT_RANGE` ([60, 250] ft).
  */
 export function rejoinDecisionFt(rejoin) {
   const raw = Number(rejoin?.decisionFt ?? TRJ_DECISION_FT_DEFAULT);

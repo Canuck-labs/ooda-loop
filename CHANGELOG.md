@@ -7,7 +7,7 @@ New lines go under "Next". To release, an owner renames "Next" to the version af
 ## Next
 
 - **Traffic:** the settings say the CT-157 uses unchecked public figures and flies nearer its stall than the Harvard.
-- **Formation:** on a turning rejoin with Lead turning into him, #2 rolls in once with Lead, and moves from route into echelon without snapping his bank or power. *Simulated only, not yet flown by a pilot.*
+- **Formation:** on a turning rejoin with Lead turning into him, #2 rolls in once with Lead, and moves from route into echelon without snapping his bank or power. He comes a little closer, a little faster, before he drops down to the line: the decision point is now 190 ft (200 before). *Simulated only, not yet flown by a pilot.*
 - **Formation, Traffic, Fight, Debrief:** in Padlock from the cockpit, the pilot's head moves gently round the canopy bow. Before, it could jump about 5 inches in a second.
 - **Formation, Traffic:** the cockpit instruments follow the aircraft again. Before, they could show wings level in a turn.
 

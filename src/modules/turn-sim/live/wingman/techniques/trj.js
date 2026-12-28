@@ -122,7 +122,7 @@ function xLineAndFlareAim({ T, s, line30, at30, L, W, omegaZ, V, awayCrossing, r
  *  - From fighting wing (into, away, or cross-side): captures and holds the constant 30°-off-tail "X" sight picture
  *    (`fixedLine(60, s)`) in Lead's turning frame (crossing > 500 ft behind Lead's six first on an away turn), holding
  *    Lead ~4° above #2's horizon (`lineElevDeg`) and tapering overtake smoothly down to `decisionFt` (`energy.js`
- *    `rejoinDecisionFt`, default 200 ft: flaring onto Route's `120.9 ft` lane when stopping in Route or `decisionFt >= 175 ft`,
+ *    `rejoinDecisionFt`, default 190 ft: flaring onto Route's `120.9 ft` lane when stopping in Route or `decisionFt >= 175 ft`,
  *    where Phase 2 flows through Route onto the 36.4° wingtip-on-prop-spinner line without stopping (the owner's ruling;
  *    SMM 12.24 para 58); a closer decision point, such as TS-253's 100 ft, slides directly onto that line).
  *  - From post-break trail (~3,800 ft back): eases Lead onto `frozenBearingDeg` (30° off #2's nose, TS-182, TS-187) with a
@@ -131,7 +131,7 @@ function xLineAndFlareAim({ T, s, line30, at30, L, W, omegaZ, V, awayCrossing, r
 /**
  * Lowest decision point (3D slant, ft) that still flares onto Route's 120.9 ft lane and flows through Route onto the
  * 36.4° wingtip-on-prop-spinner line without stopping (the owner's ruling; SMM 12.24 para 58):
- * sqrt(175^2 - 120.9^2) ~ 127 ft behind Lead (estimate, 12 Dec 2026, with the owner's 200 ft decision point).
+ * sqrt(175^2 - 120.9^2) ~ 127 ft behind Lead (estimate, 12 Dec 2026).
  * Below it #2 holds the X line to the decision point and captures straight onto the spinner-wingtip line (TS-253's near-corner option).
  */
 const ROUTE_FLARE_MIN_DECISION_FT = 175;
@@ -241,15 +241,14 @@ export const FW_TRJ_TECHNIQUE = Object.freeze({
     const crossedInside = state.crossedInside || (s * crossFt > 40 && behindFt >= 320);
 
     // The decision point is a 3D slant from Lead (TS-253): on Route's lane the gate sits where that slant meets the lane,
-    // sqrt(d^2 - lane^2) behind Lead (200 ft -> ~159 ft back), never past the lane gate T.gateBehindFt nor inside 125 ft.
+    // sqrt(d^2 - lane^2) behind Lead (190 ft -> ~147 ft back), never past the lane gate T.gateBehindFt nor inside 125 ft.
     const laneGateBehindFt = Math.sqrt(Math.max(0, decisionFt * decisionFt - routeSlot.left * routeSlot.left));
-    // A decision point inside the lane gate rides Route's lane toward Route, arriving at Route's walking pace
-    // (T.routeGateOverKt = 7 kt true closure); blended over 30 ft of gate from T.gateOverKt (10 kt true, Ruling 3).
-    const laneRideShare = useRouteFlare && rj.to !== 'route' ? clamp01((T.gateBehindFt - laneGateBehindFt) / 30) : 0;
+    // On into echelon he carries T.gateOverKt to the decision point and through Route (the owner's ruling: a little more
+    // speed before he bids down to the line); only a rejoin that stops in Route slows to T.routeGateOverKt.
     const baseGateKt = rj.to === 'route'
       ? T.routeGateOverKt
       : useRouteFlare
-        ? T.gateOverKt + laneRideShare * (T.routeGateOverKt - T.gateOverKt)
+        ? T.gateOverKt
         : 8.5; // TS-253 near-corner direct spinner-line true closure target (kt, estimate)
     const effRouteGateBehindFt = rj.to === 'route'
       ? Math.min(T.gateBehindFt, Math.max(125, decisionFt - 20))
