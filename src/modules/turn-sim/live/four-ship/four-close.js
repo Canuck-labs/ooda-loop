@@ -14,6 +14,7 @@ import { stopAt, slide, cornerBehind, sweepOut } from '../planner/recipes.js';
 import { relativeTo } from '../manoeuvres.js';
 import { slotsFor } from '../slots.js';
 import { closureNow } from '../rates.js';
+import { FOUR_CALM } from '../tuning.js';
 import { fwGoal } from '../formation-turns.js';
 import { legsInTurn, place, hold, toSlot, inLeadFrame, ech, ast, toSpeed, inCone } from './four-legs.js';
 
@@ -322,21 +323,23 @@ export function openToFw(start, t0, opts, s, from) {
     const lead = c.start[0];
     const two = {
       id: 2,
-      phases: () => [sweepOut(place(c, slots[2].fwd, relativeTo(lead, c.by.get(2)).left, slots[2].alt), { track: 1, advanceTol: 60 }), { ...toSlot(c, sweepOut, slots[2]), goal: (L, W) => fwGoal(L, W, s, false) }],
+      phases: () => [sweepOut(place(c, slots[2].fwd, relativeTo(lead, c.by.get(2)).left, slots[2].alt), { track: 1, advanceTol: 60, ...FOUR_CALM }), { ...toSlot(c, sweepOut, slots[2], FOUR_CALM), goal: (L, W) => fwGoal(L, W, s, false) }],
     };
     // #3 and #4 go at the same time as #2, each missing the one ahead (the owner's ruling): straight back in his own lane, lower
     // than the one ahead, to where his place will be in Lead's frame once everyone is in (all on Lead's heading then),
     // across into it, then into the cone off the aircraft he flies off (fwGoal, the whole cone). Until V2.131 each waited
     // for the one ahead to settle first, and from echelon #3 and #4 dropped back before #2 moved (50-140 s in all).
+    // He flies off Lead, already in his own place, until the one ahead is in his (holdUntil); taken off a man still
+    // sliding across, #3 was sent 285 ft one way and back again.
     const behind = (id) => ({
       id,
-      phases: () => {
+      phases: (done) => {
         const p = inLeadFrame(slots, id);
         const now = relativeTo(lead, c.by.get(id));
         return [
-          sweepOut(place(c, p.fwd, now.left, slots[id].alt), { track: 1, advanceTol: 150, ...DROP_FAST }),
-          sweepOut(place(c, p.fwd, p.left, slots[id].alt), { track: 1, advanceTol: 150, closureMinFtps: DROP_FAST.closureMinFtps, undertakeKias: DROP_FAST.undertakeKias, slowStage: DROP_FAST.slowStage }),
-          inCone(c, slots[id], -s, { closeIn: true }),
+          sweepOut(place(c, p.fwd, now.left, slots[id].alt), { track: 1, advanceTol: 150, ...DROP_FAST, ...FOUR_CALM }),
+          sweepOut(place(c, p.fwd, p.left, slots[id].alt), { track: 1, advanceTol: 150, closureMinFtps: DROP_FAST.closureMinFtps, undertakeKias: DROP_FAST.undertakeKias, slowStage: DROP_FAST.slowStage, ...FOUR_CALM, holdUntil: done[slots[id].ref].inSec }),
+          inCone(c, slots[id], -s, { closeIn: true, ...FOUR_CALM }),
         ];
       },
     });
@@ -356,5 +359,5 @@ export function openToFw(start, t0, opts, s, from) {
  */
 export const fwStartPhases = (s) => (c) => {
   const slots = slotsFor('fw', s, { ships: 4, stacked: false });
-  return Object.fromEntries([2, 3, 4].map((id) => [id, toSlot(c, sweepOut, slots[id])]));
+  return Object.fromEntries([2, 3, 4].map((id) => [id, toSlot(c, sweepOut, slots[id], FOUR_CALM)]));
 };

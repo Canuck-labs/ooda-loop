@@ -8,6 +8,7 @@ New lines go under "Next". To release, an owner renames "Next" to the version af
 
 - **Traffic:** the settings say the CT-157 uses unchecked public figures and flies nearer its stall than the Harvard.
 - **Formation, Traffic:** the cockpit instruments follow the aircraft again. Before, they could show wings level in a turn.
+- **Formation:** in the 4-ship, the wingmen no longer rock from side to side going out to fighting wing and Fluid 4. *Simulated only, not yet flown by a pilot.*
 
 ## V2.697
 

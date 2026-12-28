@@ -80,7 +80,7 @@ Distances are centre to centre, from Lead to #2.
 
 A change to a close formation is finished when he is also under 5 kt of closure and within 10° of Lead's bank. The data tag judges only distance while Lead manoeuvres.
 
-**4-ship:** fighting wing is 650 ft from the aircraft ahead, #2 at 60° and the others at 45°, each 60 ft lower than the last when entered from a close formation. From Spread 4, Fluid 4 or the offset box it keeps their 300 ft stack. #3 and #4 are opposite #2 (SMM 16.38 para 104; angles owner). Spread 4 puts #2 300 ft above Lead, #3 300 below and #4 600 below. The offset box's rear pair sits 7,000 ft back (SMM 16.41 para 109). *2-ship Tested, 4-ship Read*
+**4-ship:** fighting wing is 650 ft from the aircraft ahead, #2 at 60° and the others at 45°, each 60 ft lower than the last when entered from a close formation. From Spread 4, Fluid 4 or the offset box it keeps their 300 ft stack. #3 and #4 are opposite #2 (SMM 16.38 para 104; angles owner). Spread 4 puts #2 300 ft above Lead, #3 300 below and #4 600 below. The offset box's rear pair sits 7,000 ft back (SMM 16.41 para 109). Going out to fighting wing and to Fluid 4, each wingman steers gently for his place, laid out on Lead's heading. He settles without rocking from side to side; the gains are estimates, and none of them caps his bank. *2-ship Tested, 4-ship Read; the wingmen's bank Tested*
 
 **Fighting wing has two aim points in the code:** 625 ft and 50 ft below for the live wingman, and 750 ft and 60 ft below in `live/slots.js` for the older planned paths. Don't change either to match the other without asking.
 

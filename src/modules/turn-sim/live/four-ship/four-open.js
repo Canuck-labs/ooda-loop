@@ -11,7 +11,7 @@ import { rejoinTo, openOut, flyOut, OPEN_OUT_HELD } from '../planner/recipes.js'
 import { onClosure, fromStep } from '../planner/closures.js';
 import { trackPhases } from '../planner/tracker.js';
 import { STEP_SEC } from '../flight.js';
-import { REJOIN, TURNING_REJOIN, FOUR_OPEN, OPEN_OUT, WING_BANKS } from '../tuning.js';
+import { REJOIN, TURNING_REJOIN, FOUR_OPEN, FOUR_CALM, FOUR_FOLLOW, OPEN_OUT, WING_BANKS } from '../tuning.js';
 import { slotsFor } from '../slots.js';
 import { legsInTurn, place, hold, toSlot, inLeadFrame, toSpeed, inCone, FOUR_CHANGE_LIMIT_SEC } from './four-legs.js';
 
@@ -126,9 +126,9 @@ export function fwFluid(start, t0, opts, s, toFluid) {
       return {
         lead: toSpeed(c, 'fluid4'),
         wings: [
-          { id: 2, phases: () => [inCone(c, f4[2], s)] },
-          { id: 3, phases: () => [outTo(c, f4[3])] },
-          { id: 4, phases: () => [inCone(c, f4[4], -s)] },
+          { id: 2, phases: () => [inCone(c, f4[2], s, FOUR_FOLLOW)] },
+          { id: 3, phases: () => [outTo(c, f4[3], FOUR_CALM)] },
+          { id: 4, phases: () => [inCone(c, f4[4], -s, FOUR_FOLLOW)] },
         ],
       };
     }

@@ -514,6 +514,26 @@ export const HOLD = Object.freeze({
  *  - nearPerSec, nearMinFtps: the line slows only over the last few hundred feet (the band is ±100 ft).
  */
 /**
+ * How gently the 4-ship's wingmen steer out to fighting wing and Fluid 4, so nobody chases (the owner's ruling: calm the
+ * overcontrolling down). None of it caps the bank. With the tracker's own gains he closed the last feet sideways about as
+ * quickly as his heading answered, and the two fought each other: #4 rocked 70° each way. Every number is an estimate.
+ */
+export const FOUR_CALM = Object.freeze({
+  frame: 1, // his place is laid out on Lead's heading, not on the nose of the wingman ahead (tracker.js steadyFrame)
+  headingGain: 0.5, // 1/s: heading error to turn rate (TRACKER.gain.heading's 1.2 elsewhere)
+  nearGain: 0.1, // 1/s: sideways, the closure per foot of distance (CLOSURE.nearGain's 1 elsewhere), slower than his heading answers
+  feedForward: false, // a place that moves in one step gives no kick of the stick
+  roll: Object.freeze({ maxRateDps: 45, maxAccelDps2: 40 }), // his roll: brisk, never a snap
+});
+/** The same, for a wingman whose leader is manoeuvring (#4 on #3 going out to Fluid 4): he reads part of his turn, smoothed, and goes with him. */
+export const FOUR_FOLLOW = Object.freeze({
+  ...FOUR_CALM,
+  feedForward: true,
+  ffShare: 0.6, // the share of that turn he matches at once: with none of it #4 passed 420 ft from #3 (estimate)
+  ffFilter: 0.05, // smoothed over about 1 s (TRACKER.gain.ffFilter's 0.2 elsewhere, about 0.25 s)
+});
+
+/**
  * The 4-ship's opening out (four-open.js: fighting wing or finger to Spread 4, the Fluid 4 split, the offset box spread):
  * each wingman turns away and back at this bank at most. The owner's ruling (it was the
  * G rule alone, about 78° and 5 G at the press: 5 Oct 06:16Z item 12, TS-66 (4)).
