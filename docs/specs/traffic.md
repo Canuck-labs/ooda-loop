@@ -56,7 +56,7 @@ Each aircraft lands as a touch-and-go, a full stop or a go-around, as you choose
 
 ## Practice forced landing (PFL)
 
-1. Above 150 KIAS (owner's ruling) it zooms: a 2 G pull to at most 20° nose up, then a push-over through 140 KIAS to capture 125, at no less than 0.3 G (est.). The 20° is the owner's own flying; the rest is EFIG p.408.
+1. Above 150 KIAS (owner's ruling) it zooms: a 2 G pull to at most 20° nose up, then a push-over through 140 KIAS to capture 125, at no less than 0.3 G (owner's ruling). The 20° is the owner's own flying; the rest is EFIG p.408.
 2. It glides at 125 KIAS clean and 120 with the gear down (SMM 13.5 para 8, 13.14 para 26).
 3. High Key is 5,000 ft, Low Key 3,700 and Final Key 3,000 (SMM 13.8 para 17, 13.9 para 18). From 15 kt of wind the keys move upwind.
 4. It joins that circle where it can, then holds 120 KIAS to a first flare 100 ft above the runway (est.).
@@ -80,7 +80,7 @@ We failed one Harvard's engine round the lap, in calm and in the default wind. F
 
 It returns by the same ground track as the Harvard, 500 ft below. Its straight-in joins the Harvard's. It has no closed pattern, High Key or forced landing. *Tested in part; speeds and heights Run*
 
-**CT-157 Siskin II.** It has its own shape and paint. It flies **the Harvard's pattern, speeds and heights** on its own performance numbers, which are [a proposal the owner has not accepted](shared.md#ct-102b-astra-ii-and-ct-157-siskin-ii). Its stall is 92 KIAS against the Harvard's 84, so those speeds leave it less margin. *Tested that it flies the overhead and lands; the rest Read*
+**CT-157 Siskin II.** It has its own shape and paint. It flies **the Harvard's pattern, speeds and heights** on its own performance numbers, which are [a proposal the owner has not accepted](shared.md#ct-102b-astra-ii-and-ct-157-siskin-ii). Its stall is 92 KIAS against the Harvard's 84, so those speeds leave it less margin. Traffic's settings say so on screen. *Tested that it flies the overhead and lands; the rest Read*
 
 **Harvard two-ships.** Four recoveries: overhead stream, GULAP (a low fast run-in), GULAP to a closed pattern, and straight-in wing landing. Most of their numbers are estimates. *Tested*
 

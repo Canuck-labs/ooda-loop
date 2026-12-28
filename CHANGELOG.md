@@ -6,6 +6,8 @@ New lines go under "Next". To release, an owner renames "Next" to the version af
 
 ## Next
 
+- **Traffic:** the settings say the CT-157 uses unchecked public figures and flies nearer its stall than the Harvard.
+
 ## V2.697
 
 - **Home:** a note says which new parts no pilot has flown yet.
