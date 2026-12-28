@@ -549,7 +549,8 @@ export const EYE_LEAN = Object.freeze({
   marginDeg: 1,
   clearDeg: 1.5,
   stepFt: 0.025,
-  easePerS: 6,
+  easePerS: 3, // a lean gathers and settles over about 1.5 s, starting and stopping gently
+  maxFtps: 0.6, // and never moves the head quicker than about 7 in/s
   ratePerSec: 6,
   everyS: 0.05,
 });
@@ -1354,11 +1355,11 @@ export function eyeLeanFor(eyeFt, targetFt, seat = 'front', current = null, loca
 /**
  * Smooth 3D pilot head lean controller (EYE_LEAN, ALL-49): `update(tSec, eyeFt, targetFt, seat, on)` accepts `eyeFt` and
  * `targetFt` (a single `{ x, y, z }` or weighted array `[{ x, y, z, w }]`) in the ship root's frame (feet), solves and
- * eases `{ dx, dy, dz }` in model frame at `EYE_LEAN.easePerS`, and returns `{ dx, dy, dz }` transformed back into the
- * root's frame via `intoRootFrame` (preserving both `cos(2.5°)` and `sin(2.5°)` datum terms).
+ * eases `{ dx, dy, dz }` in model frame (starting and stopping gently: `EYE_LEAN.easePerS`, `maxFtps`), and returns
+ * `{ dx, dy, dz }` transformed back into the root's frame via `intoRootFrame` (preserving both `cos(2.5°)` and `sin(2.5°)` datum terms).
  */
 export function createEyeLean() {
-  let want = { dx: 0, dy: 0, dz: 0 }, now = { dx: 0, dy: 0, dz: 0 }, lastLook = -Infinity, lastFullLook = -Infinity, lastT = null;
+  let want = { dx: 0, dy: 0, dz: 0 }, now = { dx: 0, dy: 0, dz: 0 }, vel = { dx: 0, dy: 0, dz: 0 }, lastLook = -Infinity, lastFullLook = -Infinity, lastT = null;
   let wasOn = false, lastSeat = null, lastDir = null;
   const cosFullShift = Math.cos(rad(3));
   return {
@@ -1398,12 +1399,20 @@ export function createEyeLean() {
       }
       wasOn = active;
       lastSeat = seat;
-      const k = 1 - Math.exp(-EYE_LEAN.easePerS * dt);
-      now = {
-        dx: now.dx + (want.dx - now.dx) * k,
-        dy: now.dy + (want.dy - now.dy) * k,
-        dz: now.dz + (want.dz - now.dz) * k,
-      };
+      if (dt > 0) {
+        // A critically damped follow (exact for any step): speed builds from what the head is already doing, no overshoot
+        // of a still aim, then held under the head's top speed.
+        const w = EYE_LEAN.easePerS, fade = Math.exp(-w * dt);
+        const step = {};
+        for (const a of ['dx', 'dy', 'dz']) {
+          const off = now[a] - want[a], gain = (vel[a] + w * off) * dt;
+          step[a] = want[a] + (off + gain) * fade - now[a];
+          vel[a] = (vel[a] - w * gain) * fade;
+        }
+        const over = Math.max(1, Math.hypot(step.dx, step.dy, step.dz) / (EYE_LEAN.maxFtps * dt));
+        now = { dx: now.dx + step.dx / over, dy: now.dy + step.dy / over, dz: now.dz + step.dz / over };
+        if (over > 1) vel = { dx: step.dx / over / dt, dy: step.dy / over / dt, dz: step.dz / over / dt };
+      }
       const r = intoRootFrame({ x: now.dx, y: now.dy, z: now.dz });
       return { dx: r.x, dy: r.y, dz: r.z };
     },

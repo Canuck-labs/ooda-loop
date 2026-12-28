@@ -99,7 +99,7 @@ Line abreast has delayed 90 and 45, check turn (20°, est.), in-place 90, hook, 
 
 ## Rejoins
 
-1. **Turning.** Lead turns at 30° of bank (SMM 16.20 para 65). #2 holds a line 30° off Lead's tail to the **decision point**, 200 ft from Lead (owner; adjustable from 60 to 250 ft).
+1. **Turning.** Lead turns at 30° of bank (SMM 16.20 para 65). #2 holds a line 30° off Lead's tail to the **decision point**, 200 ft from Lead (owner; adjustable from 60 to 250 ft). With Lead turning into him he rolls in once, smoothly, with Lead, and flows through route into echelon without a snap in bank, G or power (owner; the rates are est.). *Simulated only.*
 2. **Straight ahead.** #2 lines up behind Lead with about 25 KIAS of overtake (EFIG p.371; owner), then steps out to the side.
 3. **Slowing down.** Power first, then the speed brake. If both together aren't enough, he overshoots: outside and below Lead (SMM 12.27 para 65), then tries again.
 4. **4-ship.** #2, #3, then #4. Each starts once the one ahead is slowing at route.

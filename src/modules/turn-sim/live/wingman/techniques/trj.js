@@ -25,6 +25,12 @@ const clamp01 = (x) => clamp(x ?? 0, 0, 1);
 const wrapDeg = (d) => ((d + 540) % 360) - 180;
 const FROZEN_TAU_SEC = 2.0; // matches 1 / K_chi (K_chi = 0.5 /s) so frozen-bearing error maps 1:1 into chiWantedDeg
 
+/** One step of an eased follow: closes `gap` at `perS`, within `maxRate`, the rate changing at most `maxAccel`. Returns the new rate. */
+function easedRate(rate, gap, perS, maxRate, maxAccel) {
+  const want = clamp(perS * gap, -maxRate, maxRate);
+  return rate + clamp(want - rate, -maxAccel * STEP_SEC, maxAccel * STEP_SEC);
+}
+
 /**
  * Solves `|vf + c * nW + a * mW| = V` in Lead's rotating horizontal frame for the world heading `psiWant` (rad)
  * that achieves cross-axis closure `cWant` (along unit normal `nW`) while putting remaining speed along `mW`
@@ -130,6 +136,7 @@ function xLineAndFlareAim({ T, s, line30, at30, L, W, omegaZ, V, awayCrossing, r
  */
 const ROUTE_FLARE_MIN_DECISION_FT = 175;
 const TRAIL_LAT_REF_CAP_FT = 220; // cap inner-turn-circle lateral reference on > 700 ft trail branch so far-out trail doesn't over-subtract (estimate)
+const EASE_IN_MAX_FT = 1250; // the far edge of fighting wing: a rejoin called inside it is eased in (easeIn)
 const MIN_GATE_OVER_KIAS = 2.5; // floor on gate airspeed overtake (KIAS) inside Lead's turn so #2 never commands negative overtake while closing (estimate)
 
 export const FW_TRJ_TECHNIQUE = Object.freeze({
@@ -173,6 +180,7 @@ export const FW_TRJ_TECHNIQUE = Object.freeze({
       fromBearing: bearing0,
       fromRangeFt: Math.max(range0, decisionFt + 1),
       crossedInside: !rj.away,
+      easeIn: !rj.away && !rj.trail && range0 <= EASE_IN_MAX_FT,
       captureReady: false,
       captureSide: s,
       ...(carryGoalKt != null ? { goalKt: carryGoalKt } : {}),
@@ -477,6 +485,20 @@ export const FW_TRJ_TECHNIQUE = Object.freeze({
       heightTargetFt = Math.max(heightTargetFt, rj.minAltFt - seen.lead.p.z);
     }
 
+    // From fighting wing with Lead turning into him: build the aim and the matched turn from where he is (his own course,
+    // no turn), so he rolls in once with Lead. An away turn needs its bank straight away, and from further out the line
+    // moves faster than the ease can follow, so those are left alone.
+    let aimRateDegps = 0;
+    let turnRateDegps2 = 0;
+    if (state.easeIn) {
+      const aim0 = state.aimDeg ?? ctx.chiOwnDeg;
+      aimRateDegps = easedRate(state.aimRateDegps ?? 0, wrapDeg(chiWantedDeg - aim0), T.aimEasePerS, T.aimRateDegps, T.aimAccelDegps2);
+      chiWantedDeg = wrapDeg(aim0 + aimRateDegps * STEP_SEC);
+      const turn0 = state.turnDegps ?? 0;
+      turnRateDegps2 = easedRate(state.turnRateDegps2 ?? 0, omegaFfRadps / DEG - turn0, T.aimEasePerS, T.turnRateDegps2, T.turnJerkDegps3);
+      omegaFfRadps = (turn0 + turnRateDegps2 * STEP_SEC) * DEG;
+    }
+
     const profG = state.trail && horizRangeFt > 800 ? T.trailProfileG : T.fwProfileG;
     const hErr = heightTargetFt - seen.heightFt;
     const heightRateTargetFtps = heightRateProfile(hErr, G_FTPS2 * profG, T.maxRateFtps, T.profileShare);
@@ -491,6 +513,10 @@ export const FW_TRJ_TECHNIQUE = Object.freeze({
       crossedInside,
       captureReady: gateReached,
       goalKt: goalKtNext,
+      aimDeg: chiWantedDeg,
+      aimRateDegps,
+      turnDegps: omegaFfRadps / DEG,
+      turnRateDegps2,
     };
 
     const wideTurnInWeight =

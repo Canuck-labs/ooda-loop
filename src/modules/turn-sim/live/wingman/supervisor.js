@@ -789,13 +789,21 @@ export function stepFwPicker(picker, ctx, dt = STEP_SEC, techniques = FW_TECHNIQ
   }
 
   const targetW = activeId ? 1 : 0;
+  // A turning rejoin into #2 from fighting wing (trj.js easeIn) blends in from what he was flying at the call, held as it was. The fighting-wing law must not keep
+  // running underneath: it answers Lead's turn with a turn the other way, which the rejoin then had to snap back.
+  const calledTrj = started && !p0.srcId && activeId === 'trj' && state?.easeIn && !xferFrom && Boolean(ctx.normalRef);
+  if (calledTrj) {
+    xferFrom = ctx.normalRef;
+    xfer = { path: 0, height: 0 };
+    xferFast = false;
+  }
   // A rejoin blends in over entryPathSec like any calm technique entry (the owner's ruling: step hand-overs between
   // controllers cause the friction); snapping it in at full weight chopped the power from 43% to 6-12% in 0.1 s and rolled
-  // him 32° the wrong way at 60°/s on an into-turn. Moving out still starts at once.
+  // him 32° the wrong way at 60°/s on an into-turn. Moving out still starts at once; an eased-in turning rejoin's blend is above.
   const immediateStart =
     started &&
     !p0.srcId &&
-    activeId === 'moving-out' && Boolean(ctx.moveOut);
+    (calledTrj || (activeId === 'moving-out' && Boolean(ctx.moveOut)));
   const urgentTurnInEntry =
     (activeId === 'pass-clear' && (state?.hardIntoShare ?? 0) > 0.35) ||
     activeId === 'lag-abeam' ||

@@ -161,7 +161,8 @@ export function stepWingman(w, refSt, opts = null) {
   if (w.rejoin && rawPaceFtps != null) {
     const prevPace = w.rejoin.paceFtps ?? rawPaceFtps;
     const maxPaceStep = 10 * STEP_SEC;
-    paceFtps = prevPace + clamp(rawPaceFtps - prevPace, -maxPaceStep, maxPaceStep);
+    const maxPaceUp = w.route.i > 0 ? R.legPaceUpFtps2 * STEP_SEC : maxPaceStep;
+    paceFtps = prevPace + clamp(rawPaceFtps - prevPace, -maxPaceStep, maxPaceUp);
   }
   const effPaceFtps = barrierClosure ? Math.max(paceFtps ?? C.paceFtps, R.paceFtps) : paceFtps;
   const planeOffsetFt = barrierClosure ? 0 : rejoinPlaneOffsetFt(w.rejoin);
@@ -183,7 +184,31 @@ export function stepWingman(w, refSt, opts = null) {
     rideLine: !barrierClosure && Boolean(activeStep?.rideLine),
     config, densityAltOffsetFt: dOff,
   });
-  const hand = shape(w.hand, law.want, job, seen.g);
+  // A new leg of a rejoin moves the place he flies to all at once. He starts it from the pressures he is holding and fades
+  // them into the new leg's, so his bank, G and power flow on. Dropped at once if he has to stay clear of Lead.
+  const leg = w.route ? w.route.i : null;
+  let legFade = barrierClosure ? null : (w.legFade ?? null);
+  if (!barrierClosure && w.rejoin && leg > 0 && w.legSeen !== leg) {
+    legFade = {
+      t: 0,
+      up: w.hand.upCorrG - law.want.upCorrG,
+      left: w.hand.leftCorrG - law.want.leftCorrG,
+      torque: w.hand.torquePct - Math.min(100, law.want.torquePct),
+    };
+  }
+  let want = law.want;
+  if (legFade) {
+    const u = Math.min(1, legFade.t / R.legFadeSec);
+    const k = 1 - u * u * (3 - 2 * u);
+    want = {
+      ...want,
+      upCorrG: want.upCorrG + k * legFade.up,
+      leftCorrG: want.leftCorrG + k * legFade.left,
+      torquePct: Math.min(100, want.torquePct) + k * legFade.torque,
+    };
+    legFade = u >= 1 ? null : { ...legFade, t: legFade.t + STEP_SEC };
+  }
+  const hand = shape(w.hand, want, job, seen.g);
   const liftCf = liftFor(seen, w.st, hand.mem);
   let lift = liftCf;
   if (!barrierClosure && w.rejoin?.lift0 && w.rejoin.t < R.liftBlendSec) {
@@ -271,11 +296,14 @@ export function stepWingman(w, refSt, opts = null) {
   if (w.rejoin) {
     const tNext = w.rejoin.t + STEP_SEC;
     const blendEnd = Math.max(w.rejoin.planeT, R.liftBlendSec, thrBlendSec);
-    rejoin = !route && tNext >= blendEnd ? null : { ...w.rejoin, t: tNext, paceFtps };
+    // Onto a new leg at the speed he is really moving, not the last leg's pace.
+    const newLeg = Boolean(route && w.route && route.i !== w.route.i);
+    const pace = newLeg ? Math.max(1, Math.hypot(seen.rate.line, seen.rate.along)) : paceFtps;
+    rejoin = !route && tNext >= blendEnd ? null : { ...w.rejoin, t: tNext, paceFtps: pace };
   }
   const next = {
     ...w, st, per, job, law: law.mem, hand: hand.mem, t: w.t + STEP_SEC,
-    flags: hand.flags, route, place: guarded.place, side, guard: guarded.guard, rejoin,
+    flags: hand.flags, legFade, legSeen: leg, route, place: guarded.place, side, guard: guarded.guard, rejoin,
     pilotBias,
     brakeArbiter,
     boards: Boolean(cleanConfig && (brakeArbiter.on || opts?.boards)),
