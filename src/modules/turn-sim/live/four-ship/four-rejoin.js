@@ -10,6 +10,7 @@
 // the owner's ruling), taking his cut-off line on the inside and coming in one at a time (SMM 16.34 paras 94-96). To fighting wing, and
 // where that ride does not plan, they close on the outside of Lead's turn, wait behind their places, and come in one at a
 // time (AFM8 brief pp.19, 25): #3 once #2 is in, #4 once #3 is, the stack kept as the separation (AFM8 brief p.18 item 6).
+// From Spread 4 to fighting wing #3 and #4 do not go round the outside: they cut across inside the turn (cutToFw).
 //
 // Straight-ahead rejoins (M10, M12; SMM 16.34 paras 94-95, 16.15 para 38; AFM7 brief p.18 item 2, p.21): each closes in turn
 // through route, #2 first, #3 once #2 has route spacing, #4 once #3 has; the stack comes off as they close.
@@ -19,13 +20,14 @@
 import { relativeTo } from '../manoeuvres.js';
 import { flyStep, recordFlight } from '../replay.js';
 import { STEP_SEC, copyAircraft } from '../flight.js';
-import { slide, closeThrough, rejoinTo, straightAhead, STRAIGHT_AHEAD } from '../planner/recipes.js';
-import { REJOIN, TURNING_REJOIN, STRAIGHT_REJOIN, WING_BANKS, KIAS_OUTSIDE_LAB, TRACKER, lineKiasNow } from '../tuning.js';
+import { slide, sweepOut, closeThrough, rejoinTo, straightAhead, STRAIGHT_AHEAD } from '../planner/recipes.js';
+import { REJOIN, TURNING_REJOIN, STRAIGHT_REJOIN, WING_BANKS, KIAS_OUTSIDE_LAB, TRACKER, FOUR_FOLLOW, lineKiasNow } from '../tuning.js';
 import { phase } from '../planner/tracker.js';
 import { RATE_SETS, G_RULE_BANK_DEG, CLOSE_SHAPING } from '../rates.js';
 import { KT_TO_FTPS as KT_FTPS } from '../../../../core/units.js';
 import { leadTurnInto } from '../planner/lead-turn-in.js';
 import { searchTurningRejoin, flyTurningRejoinWith } from '../planner/turning-rejoin.js';
+import { cutToPlace } from './cut-to-place.js';
 import { slotInWorld } from '../kinematic.js';
 import { LENGTH_FT, slotsFor, pairSlot, FW_STEP_DOWN_FT } from '../slots.js';
 import { legsInTurn, place, hold, toSlot, inLeadFrame, ech, toSpeed, inCone, GENTLE_ALT_FTPS, FOUR_CHANGE_LIMIT_SEC } from './four-legs.js';
@@ -255,11 +257,30 @@ export function rejoinToFw(start, t0, opts, s, from, sTo = s) {
     const two = { id: 2, phases: () => [...comeOffFirst(c, 2, 1), toSlot(c, rejoinTo, slots[2], { overtakeKias: far(2), ...max })] };
     if (straight) return { lead: toSpeed(c, 'fw'), wings: [two, outside(3), outside(4)], how: 'straight-ahead rejoin to fighting wing' };
     const into = leadInto(c, s, 'fw', from === 'offsetBox' ? BOX_PAUSE_SEC : 0);
+    if (from === 'spread4' && s2 === s) return cutToFw(c, into, s, { ...two, fly: twoTurning(c, into, s, 'fw', s2, false) });
     return {
       lead: { hold: into, until: [2, 3, 4] },
       wings: [{ ...two, fly: twoTurning(c, into, s, 'fw', s2, false) }, ...[3, 4].map((id) => (from === 'offsetBox' ? onLineFirst(c, outside(id), s, id === 4 ? BOX_LINE_FW4_FT : BOX_LINE_FT) : outside(id)))],
     };
   }]);
+}
+
+/**
+ * Spread 4 to fighting wing with Lead turning into #2 (the owner's ruling: keep turning, make it quicker). #2 joins as in any
+ * turning rejoin, then holds his place 650 ft out; #3 and #4 cut across inside Lead's turn to where their places will be
+ * (cut-to-place.js), 300 and 600 ft low on their stacks, and cross behind him to the outside. Each then settles straight into
+ * his place off the one ahead (slots.js FW4, stacked down 60 ft), so nobody drops back again once Lead has rolled out.
+ */
+function cutToFw(c, into, s, two) {
+  const slots = slotsFor('fw', s, { ships: 4, stacked: false });
+  // flown off Lead, not off the one ahead, so nothing one of them does is copied down the line
+  const go = (id, recs, alt) => {
+    const p = inLeadFrame(slots, id);
+    return [...cutToPlace(c, recs[1], { ...p, alt }, s, { alt2: slots[id].alt, behind: id !== 2 }), sweepOut(place(c, p.fwd, p.left, slots[id].alt), { track: 1, ...FOUR_FOLLOW, ffShare: 1 })];
+  };
+  // Lead rolls out once the last of them is on his place (inAfter: the cut's first leg), not once he has trimmed out on it
+  const cut = (id) => ({ id, inAfter: 0, phases: (done, recs) => go(id, recs, c.by.get(id).altAboveFt - c.leadAlt) });
+  return { lead: { hold: into, until: [2, 3, 4] }, wings: [{ ...two, inAfter: 0, then: (done, recs) => go(2, recs, slots[2].alt) }, cut(3), cut(4)], placed: true };
 }
 
 /**

@@ -80,7 +80,7 @@ Distances are centre to centre, from Lead to #2.
 
 A change to a close formation is finished when he is also under 5 kt of closure and within 10° of Lead's bank. The data tag judges only distance while Lead manoeuvres.
 
-**4-ship:** fighting wing is 650 ft from the aircraft ahead, #2 at 60° and the others at 45°, each 60 ft lower than the last when entered from a close formation. From Spread 4, Fluid 4 or the offset box it keeps their 300 ft stack. #3 and #4 are opposite #2 (SMM 16.38 para 104; angles owner). Spread 4 puts #2 300 ft above Lead, #3 300 below and #4 600 below. The offset box's rear pair sits 7,000 ft back (SMM 16.41 para 109). Going out to fighting wing and to Fluid 4, each wingman steers gently for his place, laid out on Lead's heading. Dropping back to fighting wing they move out to the side from the start: #2 straight for his place, #3 and #4 half way (estimates). Into the offset box each flies his own 90 in place at Lead's 3 G; the one on the inside waits for his leader to pass ahead before he turns. Then they spread to line abreast with the same gentle steering. He settles without rocking from side to side; the gains are estimates, and none of them caps his bank. *2-ship Tested, 4-ship Read; the wingmen's bank Tested*
+**4-ship:** fighting wing is 650 ft from the aircraft ahead, #2 at 60° and the others at 45°, each 60 ft lower than the last when entered from a close formation. From Spread 4, Fluid 4 or the offset box it keeps their 300 ft stack. #3 and #4 are opposite #2 (SMM 16.38 para 104; angles owner). Spread 4 puts #2 300 ft above Lead, #3 300 below and #4 600 below. The offset box's rear pair sits 7,000 ft back (SMM 16.41 para 109). Going out to fighting wing and to Fluid 4, each wingman steers gently for his place, laid out on Lead's heading. Dropping back to fighting wing they move out to the side from the start: #2 straight for his place, #3 and #4 half way (estimates). From Spread 4 back to fighting wing with Lead turning into #2, #3 and #4 point across the inside of the turn at where their places will be, 300 and 600 ft low, and come up into them from behind (estimates). Lead rolls out when #4 is on his place, at about 90 s; #4 then climbs to his height, and all is done in about 2 min 20 s. Nobody comes inside 500 ft. Into the offset box each flies his own 90 in place at Lead's 3 G; the one on the inside waits for his leader to pass ahead before he turns. Then they spread to line abreast with the same gentle steering. He settles without rocking from side to side; the gains are estimates, and none of them caps his bank. *2-ship Tested, 4-ship Read; the wingmen's bank Tested*
 
 **Fighting wing has two aim points in the code:** 625 ft and 50 ft below for the live wingman, and 750 ft and 60 ft below in `live/slots.js` for the older planned paths. Don't change either to match the other without asking.
 
@@ -161,10 +161,9 @@ You can start #2 out of place or off speed, make him roll in early or late, or p
 4. **Smart wingman is switched off when a rejoin starts**, so its settings change nothing. From fighting wing the card can still say he fixed the error. *Run from fighting wing, Read from line abreast*
 5. **After an in-place 90 into #2, the rejoin is refused and its menu hidden.** Turn again or press Reset. *Run*
 6. **A press during a live change or rejoin waits until it ends.** *Tested*
-7. **Spread 4 to fighting wing takes nearly 5 minutes** with the default turning rejoin. *Run*
-8. **In the box, #4 flies off #3 but is judged off Lead.** *Read*
-9. **The card hides its margin.** It can show "sweep 62° (30-60°)" and still say IN POSITION. *Run*
-10. **Some comments are wrong.** One says the screen starts line abreast, one gives the break delay as 5 s (it is 3 s), and the test script overstates how many older tests fail. *Read*
+7. **In the box, #4 flies off #3 but is judged off Lead.** *Read*
+8. **The card hides its margin.** It can show "sweep 62° (30-60°)" and still say IN POSITION. *Run*
+9. **Some comments are wrong.** One says the screen starts line abreast, one gives the break delay as 5 s (it is 3 s), and the test script overstates how many older tests fail. *Read*
 
 ## Not checked
 

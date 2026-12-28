@@ -115,7 +115,7 @@ function withTail(part, w, wing0, recs, done, leadRec, t0, blockFt) {
   return {
     plan: { segments: [...segments, { kind: 'bankTrack', points: run.points }], profile: [...(part.plan.profile ?? []).filter((leg) => leg.t0 < t), ...profile] },
     durationSec: n * STEP_SEC + run.durationSec,
-    inSec: Math.max(arrive, planeInSec),
+    inSec: w.inAfter != null ? run.times[w.inAfter].t1 : Math.max(arrive, planeInSec),
     times: run.times,
     maxBankDeg: Math.max(part.maxBankDeg ?? 0, run.maxBankDeg ?? 0),
     profileEnd: Math.max(t, ...profile.map((leg) => leg.t1)),
@@ -127,7 +127,7 @@ function withTail(part, w, wing0, recs, done, leadRec, t0, blockFt) {
  * { longRec, planTo }, until: ids, rollOutRoll? }: Lead turns on until those wingmen are in, then rolls out on the whole
  * degree, at rollOutRoll if given). wings: [{ id, phases(done, recs), plane?, accelKtps? } | { id, fly(ctx), phases?, plane? }]
  * (plane: his last leg ends in Lead's wing plane, intoLeadsPlane; accelKtps: the speed rate his tracker legs start from,
- * else none) in an order where the aircraft each flies off is planned first;
+ * else none; inAfter: the tracker leg whose end counts as in, else his arrival on the last) in an order where the aircraft each flies off is planned first;
  * `done[id]` holds an earlier wingman's { times, inSec, endSec } for gates, `recs[id]` his recorded flight. fly(ctx) gets
  * { wing, recs, done, t0, blockFt } and returns { plan, inSec, durationSec, times? }, { ok: false, reason }, or null when
  * it does not apply from here (then `phases`, if given, flies it). then(done, recs): tracker legs flown on from where his
@@ -166,7 +166,8 @@ export function flyLeg(start, t0, lead, wings, blockFt) {
         if (w.plane) ({ run, profile, planeInSec } = intoLeadsPlane(wing0, leadRec, recs, phases, run, profile, t0, blockFt));
         const last = run.times[run.times.length - 1];
         const arrive = (w.plane ? flatArrive ?? last.arrive : last.arrive) ?? t0 + run.durationSec;
-        part = { plan: { segments: [{ kind: 'bankTrack', points: run.points }], profile }, durationSec: run.durationSec, inSec: Math.max(arrive, planeInSec), times: run.times, maxBankDeg: run.maxBankDeg };
+        const inSec = w.inAfter != null ? run.times[w.inAfter].t1 : Math.max(arrive, planeInSec);
+        part = { plan: { segments: [{ kind: 'bankTrack', points: run.points }], profile }, durationSec: run.durationSec, inSec, times: run.times, maxBankDeg: run.maxBankDeg };
         part.profileEnd = Math.max(t0, ...profile.map((leg) => leg.t1));
       }
       plans[w.id] = part.plan;
@@ -320,6 +321,7 @@ export function legsInTurn(start, t0, opts, makers) {
     // fighting wing start, TS-208). With Lead straight each flies on into it as soon as he is through his last phase; with
     // Lead turning on until they are in (a turning rejoin) it is a leg of its own once Lead has rolled out, so his turn is
     // the move's own.
+    if (spec?.placed) opts = { ...opts, endPhasesDone: true }; // the move's own legs end in those places
     if (opts.endPhases && k === all.length - 1 && !opts.endPhasesDone) {
       if (!spec || (spec.lead && !Array.isArray(spec.lead))) {
         all.push((c2) => {

@@ -122,7 +122,11 @@ export function pilotRollLimits(W, roll = undefined) {
  */
 export function pilotFly(p, W, bankDeg, t, profile, accelKtps = p?.accel, roll = undefined) {
   const X = experienceNow();
-  const limits = { ...pilotRollLimits(W, roll), onsetSec: T6A_ROLL.onsetSec };
+  let lim = pilotRollLimits(W, roll);
+  // roll.fromHere: handed over rolling faster than a gentle roll allows, he stops it at the aircraft's own limits first.
+  // Against the gentle ones easeRoll's swing grew without end (#2 off the turning rejoin at 60°/s into a 45°/s leg).
+  if (roll?.fromHere && (Math.abs(p.rate) > lim.maxRateDps + 1e-6 || Math.abs(p.rollAcc ?? 0) > lim.maxAccelDps2 + 1e-6)) lim = pilotRollLimits(W);
+  const limits = { ...lim, onsetSec: T6A_ROLL.onsetSec };
   let r = easeRoll(p.bank, p.rate, bankDeg, dt, { ...limits, accelDps2: p.rollAcc ?? 0 });
   if (Math.abs(r.bankDeg) > Math.abs(p.bank) && Math.abs(r.bankDeg) < GATE_G_MAX_BANK_DEG && Math.sign(r.bankDeg) === (Math.sign(p.bank) || Math.sign(r.bankDeg))) {
     const gMax = gFromBankDeg(p.bank) + X.gOnsetGps * dt;

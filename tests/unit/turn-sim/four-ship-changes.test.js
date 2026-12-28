@@ -240,6 +240,19 @@ test('4-ship: the Side switch moves #2 across (finger and echelon both ways), an
   changeTo(f, 'spread4', {}, 1);
 });
 
+test('4-ship: Spread 4 to fighting wing with Lead turning is done inside 3 minutes, and nobody comes inside 500 ft', () => {
+  const f = createFormation({ ships: 4, wingSide: 'right' });
+  assert.equal(f.change('fw'), 'started');
+  const t0 = f.state.tSec;
+  let closestFt = Infinity;
+  fly(f, 'fw', (before, after) => {
+    for (const x of after) for (const y of after) if (x.id < y.id) closestFt = Math.min(closestFt, Math.hypot(x.xFt - y.xFt, x.yFt - y.yFt, x.altAboveFt - y.altAboveFt));
+  });
+  assert.deepEqual(wrongs('fw', f.state.aircraft, -1), []);
+  assert.ok(f.state.tSec - t0 <= 180, `took ${Math.round(f.state.tSec - t0)} s`); // about 290 s when they went round the outside
+  assert.ok(closestFt >= 500, `closest ${closestFt.toFixed(0)} ft`); // the bubble (the owner's ruling)
+});
+
 test('4-ship: in the turning rejoin to finger, #3 joins only once #2 is in, and #4 only once #3 is', () => {
   const f = createFormation({ ships: 4, wingSide: 'right' });
   changeTo(f, 'fw', {}, -1);
