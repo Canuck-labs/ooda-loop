@@ -4049,7 +4049,9 @@ export function createCt156Cockpit(THREE, { doc = globalThis.document, keepPiece
 
   function panelsInCameraView(camera) {
     if (!camera?.isCamera || !group.parent) return true;
-    group.updateWorldMatrix(true, false);
+    // Forced: the group's own matrix never changes (matrixAutoUpdate off), so three.js would not see that the ship under it
+    // moved, and would leave the panel where the last frame drew it: feet behind the eye, so culled, and the dials froze.
+    group.updateWorldMatrix(true, false, true);
     camera.updateMatrixWorld();
     cullProjScreen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     cullFrustum.setFromProjectionMatrix(cullProjScreen);

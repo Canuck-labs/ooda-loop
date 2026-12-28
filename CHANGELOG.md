@@ -7,6 +7,7 @@ New lines go under "Next". To release, an owner renames "Next" to the version af
 ## Next
 
 - **Traffic:** the settings say the CT-157 uses unchecked public figures and flies nearer its stall than the Harvard.
+- **Formation, Traffic:** the cockpit instruments follow the aircraft again. Before, they could show wings level in a turn.
 
 ## V2.697
 
