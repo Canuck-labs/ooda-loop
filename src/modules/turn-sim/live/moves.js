@@ -534,6 +534,13 @@ export const FOUR_FOLLOW = Object.freeze({
 });
 
 /**
+ * Going out to fighting wing, the share of his way out to the side each wingman heads for while he is still dropping back (the
+ * owner's ruling: a little more sideways movement early; 0 was straight back first). Estimates: #2 goes straight for his
+ * place, one bank out and one back (part way, he needs a second small one); at half, #4 moves out about as quickly as he does.
+ */
+export const FOUR_HEAD_OUT = Object.freeze({ 2: 1, 3: 0.5, 4: 0.5 });
+
+/**
  * The 4-ship's opening out (four-open.js: fighting wing or finger to Spread 4, the Fluid 4 split, the offset box spread):
  * each wingman turns away and back at this bank at most. The owner's ruling (it was the
  * G rule alone, about 78° and 5 G at the press: 5 Oct 06:16Z item 12, TS-66 (4)).

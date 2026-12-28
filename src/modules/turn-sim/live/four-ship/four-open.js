@@ -6,12 +6,12 @@
 // Each wingman flies tracker legs off the aircraft he flies off on the 2-ship's power profile (four-legs.js), every step
 // through the one envelope gate (flight.js gateRoll, TS-93). Until V2.100 these were four-ship-moves.js's, with a kinematic
 // line in front of each long leg: its replayed poses were where the 8-12 G and 80-100 G/s of these moves came from.
-import { turnSeg, wholeDegree, TURN_BANK_DEG } from '../manoeuvres.js';
+import { turnSeg, wholeDegree, relativeTo, onStep, TURN_BANK_DEG } from '../manoeuvres.js';
 import { rejoinTo, openOut, flyOut, OPEN_OUT_HELD } from '../planner/recipes.js';
 import { onClosure, fromStep } from '../planner/closures.js';
 import { trackPhases } from '../planner/tracker.js';
-import { STEP_SEC } from '../flight.js';
-import { REJOIN, TURNING_REJOIN, FOUR_OPEN, FOUR_CALM, FOUR_FOLLOW, OPEN_OUT, WING_BANKS } from '../tuning.js';
+import { STEP_SEC, stepAircraft, copyAircraft, planDone } from '../flight.js';
+import { REJOIN, TURNING_REJOIN, FOUR_OPEN, FOUR_CALM, FOUR_FOLLOW, OPEN_OUT, LEAD_ROLL } from '../tuning.js';
 import { slotsFor } from '../slots.js';
 import { legsInTurn, place, hold, toSlot, inLeadFrame, toSpeed, inCone, FOUR_CHANGE_LIMIT_SEC } from './four-legs.js';
 
@@ -145,33 +145,55 @@ export function fwFluid(start, t0, opts, s, toFluid) {
 }
 
 /**
- * Fluid 4 to the offset box, "FOR OFFSET BOX, IN PLACE 90" (M19; AFM8 brief pp.21-22; SMM 16.41 paras 109-110): both
- * elements turn in place 90 toward #2's side in fighting wing (Lead and #3 at 3 G, #2 and #4 keeping their places), which
- * leaves the pairs in trail; then Lead speeds up to 220 KIAS and the elements spread to line abreast, #3 in the slot
+ * A wingman's own turn, flown on his own segments with nobody to follow, then straight and level until formation time
+ * `untilSec`: recorded step by step as a four-legs.js part, so the next leg follows on from it.
+ */
+function ownTurn(wing, segments, t0, untilSec = t0) {
+  const a = copyAircraft(wing);
+  const plan = { segments: segments.map((seg) => ({ ...seg })) };
+  const points = [];
+  let t = t0;
+  while ((!planDone(a, plan) || t < untilSec - 1e-9) && t - t0 < FOUR_CHANGE_LIMIT_SEC) {
+    stepAircraft(a, plan, t);
+    points.push([a.bankDeg, a.kias, a.power ? { ...a.power } : null, null]);
+    t += STEP_SEC;
+  }
+  return { plan: { segments: [{ kind: 'bankTrack', points }] }, durationSec: t - t0, inSec: t };
+}
+
+/**
+ * Fluid 4 to the offset box, "FOR OFFSET BOX, IN PLACE 90" (M19; AFM8 brief pp.21-22; SMM 16.41 paras 109-110): everyone
+ * turns 90 toward #2's side in place at Lead's 3 G and roll, each flying his own turn. #3 and #4 turn with Lead; #2, on the
+ * inside, flies straight until Lead has passed ahead of him, then turns, so he ends in fighting wing on the other side
+ * (#4 the same off #3, in a box the other way). That leaves the pairs in trail. Then Lead speeds up to 220 KIAS and the elements spread to line abreast, #3 in the slot
  * between Lead and #2 and #4 outside #2, the second element 7,000 ft back (TS-18). The left box mirrors the right (Q2).
+ * The spread is on the calm steering (FOUR_CALM). They used to steer for their fighting wing places through the turn, which
+ * swung round with Lead's nose and rocked them.
  */
 export function fluidToBox(start, t0, opts, s) {
   return legsInTurn(start, t0, opts, [
     (c) => {
-      const f4 = slotsFor('fluid4', s, { ships: 4, spacingFt: c.spacingFt });
-      const turn = { bankCapDeg: WING_BANKS.kickOutBankCapDeg, overtakeKias: 25, undertakeKias: 25 }; // no bank cap moving round a station, only physics (the owner's ruling; 75° until TS-141)
-      return {
-        lead: [turnSeg(wholeDegree(c.start[0].headingRad + s * Math.PI / 2), s, TURN_BANK_DEG)],
-        wings: [
-          { id: 2, phases: () => [inCone(c, f4[2], s, turn)] },
-          { id: 3, phases: () => [hold(c, 3, 1, { world: true, ...turn, overtakeKias: 10, undertakeKias: 10, finalTol: 6 })] },
-          { id: 4, phases: () => [inCone(c, f4[4], -s, turn)] },
-        ],
+      const lead = c.start[0];
+      const turn = { ...turnSeg(wholeDegree(lead.headingRad + (s * Math.PI) / 2), s, TURN_BANK_DEG), roll: LEAD_ROLL };
+      // On the inside of the turn he waits for his distance across plus his distance back, which swaps the two: he rolls out
+      // as far back and as far to the side as he was. On the outside he turns at once, and they swap by themselves.
+      const waitSec = (id, ref) => {
+        const at = relativeTo(ref, c.by.get(id));
+        return at.left * s > 0 ? onStep((Math.abs(at.fwd) + Math.abs(at.left)) / ref.tasFtps) : 0;
       };
+      const waits = { 2: waitSec(2, lead), 3: 0, 4: waitSec(4, c.by.get(3)) };
+      const doneSec = ownTurn(lead, [turn], c.t0).inSec + Math.max(...Object.values(waits)); // the last one round: all start the spread together
+      const own = (id) => ({ id, fly: ({ wing }) => ownTurn(wing, [{ kind: 'hold', untilSec: c.t0 + waits[id] }, turn], c.t0, doneSec) });
+      return { lead: [turn], wings: [own(2), own(3), own(4)] };
     },
     (c) => {
       const box = slotsFor('offsetBox', s, { ships: 4, spacingFt: c.spacingFt });
       return {
         lead: toSpeed(c, 'offsetBox'),
         wings: [
-          { id: 2, phases: () => [outTo(c, box[2])] },
-          { id: 3, phases: () => [outTo(c, box[3], { fwdRate: 40 })] },
-          { id: 4, phases: () => [outTo(c, box[4])] },
+          { id: 2, phases: () => [outTo(c, box[2], FOUR_CALM)] },
+          { id: 3, phases: () => [outTo(c, box[3], { fwdRate: 40, ...FOUR_CALM })] },
+          { id: 4, phases: () => [outTo(c, box[4], FOUR_CALM)] },
         ],
       };
     },

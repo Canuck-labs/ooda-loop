@@ -14,7 +14,7 @@ import { stopAt, slide, cornerBehind, sweepOut } from '../planner/recipes.js';
 import { relativeTo } from '../manoeuvres.js';
 import { slotsFor } from '../slots.js';
 import { closureNow } from '../rates.js';
-import { FOUR_CALM } from '../tuning.js';
+import { FOUR_CALM, FOUR_HEAD_OUT } from '../tuning.js';
 import { fwGoal } from '../formation-turns.js';
 import { legsInTurn, place, hold, toSlot, inLeadFrame, ech, ast, toSpeed, inCone } from './four-legs.js';
 
@@ -306,12 +306,16 @@ export function slideTo(start, t0, opts, s, to) {
  */
 const DROP_FAST = Object.freeze({ closureMinFtps: 50 * KT_TO_FTPS, undertakeKias: 40, slowStage: 'idleBoards', altSec: 3, altRateFtps: 40 });
 
+/** Where to aim sideways while dropping back: part or all of the way out from his own lane, when his place is further out on the same side. */
+const headOut = (id, nowLeft, placeLeft) => (nowLeft * placeLeft > 0 && Math.abs(placeLeft) > Math.abs(nowLeft) ? nowLeft + FOUR_HEAD_OUT[id] * (placeLeft - nowLeft) : nowLeft);
+
 /**
  * M9: finger or echelon to fighting wing (SMM 16.32 para 92, 16.38 para 105; AFM7 brief p.14 item 4): the wingmen drop back
  * and open out from each other until each is behind the aircraft ahead, then move sideways into the swept place; no stack
  * from a close formation; #2 to the side he was on, #3 and #4 to the other. Expeditious (the owner's ruling, TS-55; the SMM's "slowly" gives way to his ruling), all three at once, each in his own lane:
  *  - #2, in echelon on Lead, flies the 2-ship's held drop back (echelon-to-fw.js: roll away, idle and boards, turn back,
  *    MAX to stop in the cone, about 10 s; the owner's ruling) and settles anywhere in the cone (the whole cone, TS-75);
+ *  - all three head out to the side as they drop back, #2 straight for his place, #3 and #4 half way (FOUR_HEAD_OUT, the owner's ruling);
  *  - #3 and #4 drop back off Lead (who flies straight) to where their places will be once the one ahead has settled, then
  *    across into them, and settle in the cone off the aircraft they fly off (formation-turns.js fwGoal, the whole cone).
  * Flown off Lead until the last few feet, nobody chases a wingman who is still moving, so nothing compounds down the chain
@@ -323,9 +327,9 @@ export function openToFw(start, t0, opts, s, from) {
     const lead = c.start[0];
     const two = {
       id: 2,
-      phases: () => [sweepOut(place(c, slots[2].fwd, relativeTo(lead, c.by.get(2)).left, slots[2].alt), { track: 1, advanceTol: 60, ...FOUR_CALM }), { ...toSlot(c, sweepOut, slots[2], FOUR_CALM), goal: (L, W) => fwGoal(L, W, s, false) }],
+      phases: () => [sweepOut(place(c, slots[2].fwd, headOut(2, relativeTo(lead, c.by.get(2)).left, slots[2].left), slots[2].alt), { track: 1, advanceTol: 60, ...FOUR_CALM }), { ...toSlot(c, sweepOut, slots[2], FOUR_CALM), goal: (L, W) => fwGoal(L, W, s, false) }],
     };
-    // #3 and #4 go at the same time as #2, each missing the one ahead (the owner's ruling): straight back in his own lane, lower
+    // #3 and #4 go at the same time as #2, each missing the one ahead (the owner's ruling): back and part of the way out, lower
     // than the one ahead, to where his place will be in Lead's frame once everyone is in (all on Lead's heading then),
     // across into it, then into the cone off the aircraft he flies off (fwGoal, the whole cone). Until V2.131 each waited
     // for the one ahead to settle first, and from echelon #3 and #4 dropped back before #2 moved (50-140 s in all).
@@ -337,7 +341,7 @@ export function openToFw(start, t0, opts, s, from) {
         const p = inLeadFrame(slots, id);
         const now = relativeTo(lead, c.by.get(id));
         return [
-          sweepOut(place(c, p.fwd, now.left, slots[id].alt), { track: 1, advanceTol: 150, ...DROP_FAST, ...FOUR_CALM }),
+          sweepOut(place(c, p.fwd, headOut(id, now.left, p.left), slots[id].alt), { track: 1, advanceTol: 150, ...DROP_FAST, ...FOUR_CALM }),
           sweepOut(place(c, p.fwd, p.left, slots[id].alt), { track: 1, advanceTol: 150, closureMinFtps: DROP_FAST.closureMinFtps, undertakeKias: DROP_FAST.undertakeKias, slowStage: DROP_FAST.slowStage, ...FOUR_CALM, holdUntil: done[slots[id].ref].inSec }),
           inCone(c, slots[id], -s, { closeIn: true, ...FOUR_CALM }),
         ];
