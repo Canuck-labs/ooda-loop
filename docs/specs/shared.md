@@ -167,6 +167,7 @@ Settings stay in the browser. **Report a problem** opens a filled-in issue on th
 | The version in `version.js` and `index.html` is behind | The build stamps it. Hand edits cause merge conflicts |
 | `preview: { cors: false }` | With it on, the offline test checks a server unlike the real one |
 | The relay ignores a bad allowed-site entry | It must never widen to "allow all" |
+| The cockpit dials stop updating while the panel is out of view | They catch up when you look back |
 | Aircraft shadows and clouds are switched off in the code | The owner chose this. The Model Showcase keeps one shadow |
 | `runway-ends.js` and the airspace `dah/` and `faa/` files look machine-made | They are. Run the tool again; don't edit them |
 | There is a second, code-drawn CT-156 | It is the fallback when a model file can't load |
