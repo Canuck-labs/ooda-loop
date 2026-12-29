@@ -10,6 +10,8 @@ New lines go under "Next". To release, an owner renames "Next" to the version af
 - **Formation:** on a turning rejoin with Lead turning into him, #2 rolls in once with Lead, and moves from route into echelon without snapping his bank or power. He comes a little closer, a little faster, before he drops down to the line: the decision point is now 190 ft (200 before). *Simulated only, not yet flown by a pilot.*
 - **Formation, Traffic, Fight, Debrief:** in Padlock from the cockpit, the pilot's head moves gently round the canopy bow. Before, it could jump about 5 inches in a second.
 - **Formation, Traffic:** the cockpit instruments follow the aircraft again. Before, they could show wings level in a turn.
+- **Formation:** in the 4-ship, the wingmen no longer rock from side to side going out to fighting wing, Fluid 4 and the offset box. They move out to the side a little earlier on the way to fighting wing. *Simulated only, not yet flown by a pilot.*
+- **Formation:** aircraft are drawn at their real size when it opens. Untick **Real aircraft size** for the bigger ones.
 
 ## V2.697
 

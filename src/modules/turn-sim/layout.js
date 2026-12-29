@@ -35,7 +35,7 @@ export const LAYOUT_DEFAULTS = Object.freeze({
   trackSec: 0, // Settings › Track length: how long the tracks stay, in seconds; 0 is the whole flight (the owner's ruling)
   autoFit: true, // Auto zoom: the camera keeps every aircraft in the picture (spec section 10.3); a drag pauses it, Fit brings it back
   camBar: true, // the 3D camera bar shown; its small – folds it to a "Camera ▸" tab (the owner's ruling)
-  realSize: false, // Real aircraft size (the owner's ruling): ticked, each aircraft is drawn at a T-6's real length in 2D and 3D
+  realSize: true, // Real aircraft size, ticked at the start (the owner's ruling): each aircraft is drawn at a T-6's real length in 2D and 3D
   planeScale: 1, // unticked: the scale on the usual easy-to-see size (×0.5 to ×4)
   camOn: 'formation', // what the camera centres on: the formation's centre of mass, or one aircraft ('1' to '4') (the owner's ruling)
   camLook: 'chase', // on one aircraft, in 3D (the owner's ruling): 'chase' behind its nose, 'free' centred on it and turned by hand, 'padlock' looking at the other
@@ -52,7 +52,7 @@ export const LAYOUT_DEFAULTS = Object.freeze({
   graphics: 'high',
   paint: 'harvard', // the 3D aircraft's paint: the Harvard scheme (the owner's ruling); 'ship' colours were the default from 5 Oct
 });
-export const LAYOUT_VERSION = 9; // 1 was the plan-mode screen's; 3 turned the 3/9 line off (TS-56); 4 the Lead-only lines; 5 3D on the formation at the start (the owner's ruling)
+export const LAYOUT_VERSION = 10; // 1 was the plan-mode screen's; 3 turned the 3/9 line off (TS-56); 4 the Lead-only lines; 5 3D on the formation at the start (the owner's ruling)
 
 /** A saved version 2 layout keeps every choice but the 3/9 line, which takes the new default (off). Older ones start fresh. */
 export function migrateLayout(values, version) {
@@ -62,9 +62,10 @@ export function migrateLayout(values, version) {
   // Version 6 (the owner's ruling): ship colours on the 3D aircraft, for contrast on the charcoal.
   // Version 7 (the owner's ruling): Auto zoom on at the start. Version 8: the cone as the 2D projection at the start.
   // Version 9 (the owner's ruling): the Harvard paint at the start, once; a paint picked after that is kept.
-  if (![2, 3, 4, 5, 6, 7, 8].includes(version)) return {};
-  const later = { 8: [], 7: [], 6: ['autoFit'], 5: ['autoFit'], 4: ['view', 'camOn', 'autoFit'] };
-  const reset = [...(later[version] ?? ['lead39', 'lead75', 'cone', 'view', 'camOn', 'autoFit']), ...(version < 8 ? ['coneShape'] : []), 'paint'];
+  // Version 10 (the owner's ruling): Real aircraft size on at the start, once; unticked after that, it stays off.
+  if (![2, 3, 4, 5, 6, 7, 8, 9].includes(version)) return {};
+  const later = { 9: [], 8: [], 7: [], 6: ['autoFit'], 5: ['autoFit'], 4: ['view', 'camOn', 'autoFit'] };
+  const reset = [...(later[version] ?? ['lead39', 'lead75', 'cone', 'view', 'camOn', 'autoFit']), ...(version < 8 ? ['coneShape'] : []), ...(version < 9 ? ['paint'] : []), 'realSize'];
   return Object.fromEntries(Object.entries(values).filter(([k]) => !reset.includes(k) && (version >= 4 || !SHIP_KEYS.test(k))));
 }
 

@@ -35,9 +35,27 @@ function modeOf(phase, t) {
   return phase.exitAt != null && t >= phase.exitAt - 1e-9 ? { ...phase, ...phase.exit } : phase;
 }
 
+/** An aircraft's level velocity (ft/s, x east, y north): its own, or the one steadyFrame kept for it. */
+const velocityOf = (R) => R.velFtps ?? { x: R.tasFtps * Math.cos(R.headingRad), y: R.tasFtps * Math.sin(R.headingRad) };
+
+/**
+ * A recorded flight read in another aircraft's heading (a phase's `frame`): where he is and how he moves are his own, but the
+ * place off him is laid out on the other's heading. Flown off a wingman's own heading, a place 650 ft behind him swung
+ * sideways at over 100 ft/s each time he rolled, and the man behind chased it (the 4-ship's #4, 17 roll reversals).
+ */
+function steadyFrame(rec, frameRec) {
+  return {
+    at: (i) => {
+      const a = rec.at(i);
+      return { ...a, velFtps: velocityOf(a), headingRad: frameRec.at(i).headingRad };
+    },
+  };
+}
+
 /** The point a phase's reference sits at, and its velocity, in the world: { px, py, vpx, vpy }. */
 function refPoint(R, Rprev, ref, world, refTurn = true) {
-  if (world) return { px: R.xFt + ref.f, py: R.yFt + ref.l, vpx: R.tasFtps * Math.cos(R.headingRad) + ref.vf, vpy: R.tasFtps * Math.sin(R.headingRad) + ref.vl };
+  const v = velocityOf(R);
+  if (world) return { px: R.xFt + ref.f, py: R.yFt + ref.l, vpx: v.x + ref.vf, vpy: v.y + ref.vl };
   const omega = Rprev && refTurn ? wrapPi(R.headingRad - Rprev.headingRad) / STEP_SEC : 0;
   const lf = unit(R.headingRad);
   const lleft = { x: -lf.y, y: lf.x };
@@ -48,8 +66,8 @@ function refPoint(R, Rprev, ref, world, refTurn = true) {
   return {
     px,
     py,
-    vpx: R.tasFtps * lf.x - omega * ry + lf.x * ref.vf + lleft.x * ref.vl,
-    vpy: R.tasFtps * lf.y + omega * rx + lf.y * ref.vf + lleft.y * ref.vl,
+    vpx: v.x - omega * ry + lf.x * ref.vf + lleft.x * ref.vl,
+    vpy: v.y + omega * rx + lf.y * ref.vf + lleft.y * ref.vl,
   };
 }
 
@@ -188,7 +206,7 @@ function closureOf(ph, L, W, aim, blockFt, farFromFt = HAND_OVER_FT, pclMaxActiv
     const el = -ex * s + ey * c;
     const share = d > 1e-6 ? pull / d : 0;
     const vf = Math.sign(ef) * Math.min(share * Math.abs(ef), GAIN.position * Math.abs(ef));
-    const vl = Math.sign(el) * Math.min(share * Math.abs(el), CLOSURE.nearGain * Math.abs(el));
+    const vl = Math.sign(el) * Math.min(share * Math.abs(el), (ph.nearGain ?? CLOSURE.nearGain) * Math.abs(el));
     pullX = vf * c - vl * s;
     pullY = vf * s + vl * c;
   } else {
@@ -232,17 +250,17 @@ function headingBank(ph, psiCmd, W, aligning, bankOwn, headingState, L = null, a
   if (headingState.psiCmdPrev === null) headingState.psiCmdPrev = cmd;
   const psiStep = wrapPi(cmd - headingState.psiCmdPrev);
   headingState.psiCmdPrev = cmd;
-  headingState.omegaFf += GAIN.ffFilter * (psiStep / STEP_SEC - headingState.omegaFf);
+  headingState.omegaFf += (ph.ffFilter ?? GAIN.ffFilter) * (psiStep / STEP_SEC - headingState.omegaFf);
 
   const isRejoinKind = ph.kind === 'ride';
   const tauSec = isRejoinKind ? (ph.tauSec ?? TURNING_REJOIN.rideHeadingTauSec) : null;
-  const gainHdg = tauSec != null ? (1 / tauSec) : GAIN.heading;
+  const gainHdg = tauSec != null ? (1 / tauSec) : (ph.headingGain ?? GAIN.heading);
   // Lining up on a heading he judges from the heading he will have once his wings are rolled level from here, at the roll he
   // flies (pilot.js pilotRollLimits), so he starts rolling out in time: at a formation roll rate (TURNING_REJOIN.formRoll)
   // the plain heading loop (until V2.348) could roll past the heading and back, 30° each way, without end (break and rejoin to
   // fighting wing, once the vertical pull built its onset at 16 G/s²).
   const rollingOut = aligning ? headingChangeRollingOut(W.bankDeg ?? 0, W.rollRateDps ?? 0, W.tasFtps, pilotRollLimits(W, ph.roll), carriedRollAccel(W)) : 0;
-  const omegaCmd = gainHdg * wrapPi(cmd - W.headingRad - rollingOut) + (ph.feedForward === false ? 0 : headingState.omegaFf);
+  const omegaCmd = gainHdg * wrapPi(cmd - W.headingRad - rollingOut) + (ph.feedForward === false ? 0 : (ph.ffShare ?? 1) * headingState.omegaFf);
 
   let cap = aligning ? ph.alignBankDeg ?? T.alignBankDeg : ph.bankCapDeg;
   // On a rejoin, near his least speed too, he banks what the line needs: MAX is set and any speed bleed accepted; only stall
@@ -773,7 +791,14 @@ export function runTracker({ refs, wing0, t0, phases, profile, blockFt, maxSec =
   let k = 0;
   let m = 0; // steps flown
   let t = t0;
-  const recOf = (ph) => refs[ph.track ?? Object.keys(refs)[0]];
+  const steady = new Map(); // flights read in a phase's `frame`, one each, so a phase change can tell the same one again
+  const recOf = (ph) => {
+    const id = ph.track ?? Object.keys(refs)[0];
+    if (ph.frame == null || !refs[ph.frame] || refs[ph.frame] === refs[id]) return refs[id];
+    const k = `${id}/${ph.frame}`;
+    if (!steady.has(k)) steady.set(k, steadyFrame(refs[id], refs[ph.frame]));
+    return steady.get(k);
+  };
   let R = recOf(phases[0]);
   const rel0 = relativeTo(R.at(0), W);
   const ref = phases[0].world
@@ -914,12 +939,12 @@ export function runTracker({ refs, wing0, t0, phases, profile, blockFt, maxSec =
           const rx = aim.px - L2.xFt;
           const ry = aim.py - L2.yFt;
           if (next.world) {
-            Object.assign(ref, { f: rx, l: ry, vf: aim.vpx - L2.tasFtps * Math.cos(L2.headingRad), vl: aim.vpy - L2.tasFtps * Math.sin(L2.headingRad) });
+            Object.assign(ref, { f: rx, l: ry, vf: aim.vpx - velocityOf(L2).x, vl: aim.vpy - velocityOf(L2).y });
           } else {
             const f2 = unit(L2.headingRad);
             const omega2 = L2prev ? wrapPi(L2.headingRad - L2prev.headingRad) / STEP_SEC : 0;
-            const ownX = aim.vpx - (L2.tasFtps * f2.x - omega2 * ry);
-            const ownY = aim.vpy - (L2.tasFtps * f2.y + omega2 * rx);
+            const ownX = aim.vpx - (velocityOf(L2).x - omega2 * ry);
+            const ownY = aim.vpy - (velocityOf(L2).y + omega2 * rx);
             Object.assign(ref, { f: rx * f2.x + ry * f2.y, l: -rx * f2.y + ry * f2.x, vf: ownX * f2.x + ownY * f2.y, vl: -ownX * f2.y + ownY * f2.x });
           }
           R = R2;
