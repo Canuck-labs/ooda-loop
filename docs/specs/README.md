@@ -14,14 +14,14 @@ One web page with eight tools for T-6 / CT-156 Harvard II training and debriefin
 |---|---|---|---|
 | Debrief Viewer | `debrief` | [Spec](debrief.md) | Replays recorded tracks. Its corrections and gap filling are estimates |
 | Formation Simulator | `turn-sim` | [Spec](turn-sim.md) | Simulated only |
-| Fight and Turn Sim | `turn-fight` | **Spec not written yet** | Not checked |
+| Fight and Turn Sim | `turn-fight` | **Part written:** [Spec](turn-fight.md) | Simulated only. Three sections not written yet |
 | Traffic Pattern Sim | `traffic` | [Spec](traffic.md) | Simulated only |
 | EP Tabletop | `ep-tabletop` | [Spec](ep-tabletop.md) | Simulated only |
 | Advanced Mission Sets | `run-in-sim` | **Spec not written yet** | Not checked |
 | SOF Dashboard | `sof` | [Spec](sof.md) | No flying. Weather limits are tested; live services were not checked |
 | Model Showcase | `model-showcase` | [Spec](model-showcase.md) | A picture, not a simulator |
 
-"Simulated only" means the computer has run it, and no pilot has watched it in the app and accepted it. No tool has a recorded pilot sign-off. That includes the Debrief Viewer, though its card has no PROTOTYPE badge. The two tools without a spec have deliberate choices that aren't written down, so ask in an issue before you change how they behave.
+"Simulated only" means the computer has run it, and no pilot has watched it in the app and accepted it. No tool has a recorded pilot sign-off. That includes the Debrief Viewer, though its card has no PROTOTYPE badge. Advanced Mission Sets has no spec, and the Fight and Turn Sim's is part written. Both have deliberate choices that aren't written down, so ask in an issue before you change how they behave.
 
 ## How it fits together
 

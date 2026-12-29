@@ -660,17 +660,17 @@ export const RECIPES = Object.freeze({
 
 /**
  * Turning-rejoin 3D slant decision distance from Lead (SMM 12.23 para 53, 12.24 para 58, 12.27 paras 64-65; TS-253's
- * control). Default 200 ft (the owner's card, his 5 Oct 2026 ruling): #2 rides the 30°-off-tail rejoin line,
+ * control). Default 190 ft (the owner's ruling: a little closer than 200 ft; the figure is an estimate): #2 rides the 30°-off-tail rejoin line,
  * flares onto Route's 120.9 ft lane from about 242 ft (where the line reaches Route's lateral spacing) and hands over where a
- * 200 ft slant meets that lane, about 159 ft behind Lead, then flows continuously through Route onto the 36.4°
+ * 190 ft slant meets that lane, about 147 ft behind Lead, then flows continuously through Route onto the 36.4°
  * wingtip-on-prop-spinner line at a controlled walking pace, banking into Lead to turn that momentum into translation up the
  * line without stopping until echelon (the owner's ruling; SMM para 58: the overtake comes off with
  * power as route's lateral spacing comes up). TS-253's 100 ft (near corner) can still be picked on the Decision pt control.
  */
-export const TRJ_DECISION_FT_DEFAULT = 200;
+export const TRJ_DECISION_FT_DEFAULT = 190;
 
 /**
- * Adjustable range on the How card for the turning-rejoin decision point, in feet (10 ft steps, default 200 ft above; range an estimate,
+ * Adjustable range on the How card for the turning-rejoin decision point, in feet (10 ft steps, default 190 ft above; range an estimate,
  * the owner's ruling, TS-253).
  */
 export const TRJ_DECISION_FT_RANGE = Object.freeze([60, 250]);
