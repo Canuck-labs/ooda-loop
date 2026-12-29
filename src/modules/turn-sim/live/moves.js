@@ -540,6 +540,25 @@ export const FOUR_FOLLOW = Object.freeze({
  */
 export const FOUR_HEAD_OUT = Object.freeze({ 2: 1, 3: 0.5, 4: 0.5 });
 
+/** The cut across Lead's turn to a place (four-ship/cut-to-place.js), #3 and #4 from Spread 4 to fighting wing. Every number is an estimate. */
+export const FOUR_CUT = Object.freeze({
+  maxKias: 250, // full power until he has to slow: about what #4 reached on the old way round
+  bankDeg: 60, // no steeper than the kick-out
+  lookSec: 150, // how far ahead he looks for the place
+  farFt: 3800, // beyond this he points at where the place will be
+  nearFt: 1800, // inside this he flies with the place, closing on it
+  behindFt: 1000, // from far out he points this far behind it, to come up into it from behind
+  behindShare: 1, // and close in this much behind it for each foot he still has to go across
+  gain: 0.12, // 1/s: closure per foot of gap
+  slowFtps2: 2.5, // the slowing he counts on, about 1.3 kt/s
+  boardsOverKt: 6, // power back and the speed brake once he is this much faster than he wants
+  doneFt: 250, // he is on it: this close,
+  doneFtps: 25, // and this near its speed
+  settledFt: 20, // and settled on it, with Lead straight again
+  settledFtps: 4,
+  headingGain: 0.35, // rad/s of turn for each radian he is off the heading he wants
+});
+
 /**
  * The 4-ship's opening out (four-open.js: fighting wing or finger to Spread 4, the Fluid 4 split, the offset box spread):
  * each wingman turns away and back at this bank at most. The owner's ruling (it was the
