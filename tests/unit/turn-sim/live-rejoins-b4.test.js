@@ -26,10 +26,13 @@ function flyRejoin(f, changeCall) {
   let maxG = -Infinity;
   let maxAltAbeamFt = -Infinity;
   let maxFwdFt = -Infinity;
+  let maxRollDps = 0;
   const maxSteps = Math.round(MAX_SEC / STEP_SEC);
   for (let i = 0; i < maxSteps && f.state.current; i++) {
+    const bankBefore = f.state.aircraft[1].bankDeg;
     f.step();
     const [lead, two] = f.state.aircraft;
+    maxRollDps = Math.max(maxRollDps, Math.abs(two.bankDeg - bankBefore) / STEP_SEC);
     minDistFt = Math.min(minDistFt, slantOf(lead, two));
     maxG = Math.max(maxG, two.g ?? 1);
     const rel = relativeTo(lead, two);
@@ -46,7 +49,7 @@ function flyRejoin(f, changeCall) {
   const endJudge = judge(f.state.aircraft, { key: 'echelon', side }, { spacingFt: f.state.spacingFt });
   assert.ok(endJudge.inBand, `ends IN POSITION in echelon (${endJudge.text})`);
   assert.ok(Math.abs((two.kias ?? 0) - (lead.kias ?? 0)) <= 5, 'ends within 5 KIAS of Lead (TS-80)');
-  return { minDistFt, maxG, maxAltAbeamFt, maxFwdFt };
+  return { minDistFt, maxG, maxAltAbeamFt, maxFwdFt, maxRollDps };
 }
 
 test('B4: live 2-ship straight-ahead, turning, and hot-overshoot rejoins clear Lead outside a wingspan and settle in echelon', () => {
@@ -85,4 +88,12 @@ test('B4: live 2-ship straight-ahead, turning, and hot-overshoot rejoins clear L
   if (Number.isFinite(hot.maxAltAbeamFt)) {
     assert.ok(hot.maxAltAbeamFt < 0, `hot overshoot passes strictly below Lead abeam (${hot.maxAltAbeamFt.toFixed(1)} ft, SMM 12.27 para 65)`);
   }
+});
+
+test('A turning rejoin into #2 is flown smoothly from the call to echelon, with no roll snaps', () => {
+  const f = createFormation({ ships: 2, startIn: 'fw', wingSide: 'left' });
+  for (let i = 0; i < Math.round(2 / STEP_SEC); i++) f.step();
+  const { maxRollDps } = flyRejoin(f, (s) => s.change('echelon', { rejoin: 'into', turn: 'into' }));
+  // 45°/s: well above the 13°/s he needs, well below the 60 to 80°/s snaps the owner saw (estimate).
+  assert.ok(maxRollDps <= 45, `#2 never snaps the roll (peak ${maxRollDps.toFixed(0)}°/s)`);
 });

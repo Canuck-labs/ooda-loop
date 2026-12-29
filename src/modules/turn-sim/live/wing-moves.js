@@ -335,6 +335,8 @@ export const CLOSE_WING = Object.freeze({
     routeFlowFt: 10, // along-line flow-through radius at Route once on the spinner-to-wingtip line without stopping (SMM Fig 12.17 pt 3-4, TS-182, TS-249; estimate)
     routeLineFlowFt: 3.5, // cross-line tolerance on the prop-spinner-to-wingtip line before advancing from Route toward Lead (SMM 12.24 para 58, Fig 12.17 pt 3, TS-249; estimate)
     routeFlowKt: 14, // flow-through speed cap at Route onto the spinner-to-wingtip line (TS-182, TS-249; estimate)
+    legPaceUpFtps2: 1.5, // on a later leg (Route into Echelon) he keeps the pace he has and builds up to the leg's at 1.5 ft/s², so he flows on instead of stopping and surging (the owner's ruling to flow through Route; estimate)
+    legFadeSec: 2.5, // the hand pressures he holds at a new leg fade into the new leg's over 2.5 s, so the change of place is never a step in bank, G or power (estimate)
     powerShare: 0.5, // rejoin capture plans each stop on half his power rollback (and half the push), so the power changes are smaller and come earlier and the walk back to the holding setting is short (the owner's ruling; estimate)
     lineStiffness: 3, // cross-line priority gain in rejoinIn so #2 captures and rides dev.line = 0 up the spinner-to-wingtip line without cutting inward (TS-249; estimate)
     cornerFlowFt: 10, // flow-through radius at astern/corner on cross-side under-tail transition (TS-185; estimate)
@@ -928,8 +930,8 @@ export const FW_WING = Object.freeze({
     xStopBankDeg: 22, // conservative cross-line stopping bank (~0.40 G lateral) so forward/wide cone starts roll onto the 30° X-line without overshooting cold (TS-249; estimate)
     xRollLagSec: 1.9, // roll-out lead time subtracted from X-line stopping distance to account for 0.4 s sight + 60°/s roll reversal (TS-249; estimate)
     flareStartFt: 305, // aft wing-plane range where Route-lane flare begins once established near the 30° X-line (SMM Fig 12.15 views 3-4, TS-249; estimate)
-    laneRollLagSec: 1.1, // roll-out lead time aligning onto Route's 120.9 ft wing-plane lane from the 30° X-line (TS-249; estimate)
-    laneTauSec: 2.0, // lateral time constant aligning parallel onto Route's 120.9 ft wing-plane lane before hitting the prop-spinner line (TS-249; estimate)
+    laneRollLagSec: 0.7, // roll-out lead time aligning onto Route's 120.9 ft wing-plane lane from the 30° X-line, so he is on the lane by the decision point (TS-249; estimate)
+    laneTauSec: 1.5, // lateral time constant aligning parallel onto Route's 120.9 ft wing-plane lane before hitting the prop-spinner line (TS-249; estimate)
     gateBehindFt: 190, // aft range in Lead's wing plane on Route's 120.9 ft lane (~225 ft slant, ~115 ft behind Route) where Phase 2 takes over aligned (TS-249; estimate)
     gateLatTolFt: 18, // wing-plane lateral tolerance around Route's 120.9 ft lane at Phase 2 hand-over (TS-249; estimate)
     gateDriftMaxFtps: 8, // maximum lateral drift rate across Route's 120.9 ft lane at Phase 2 hand-over so #2 never dips inward after hand-over (TS-249; estimate)
@@ -940,6 +942,13 @@ export const FW_WING = Object.freeze({
     awayCaptureAlongFt: 580, // capture point along the new inside 30° line after crossing behind Lead's six on an away TRJ (estimate)
     fwMaxOverKt: 25, // distance-scaled overtake ceiling (EFIG p. 371, SMM 12.24 para 56 10-20 KIAS from FW via FW_WING.energy.planShare; TS-247)
     goalSlewKtps: 1.5, // the fighting-wing TRJ's speed goal moves at most 1.5 kt/s, so power changes come smaller and earlier (the owner's ruling; 1.5 kt/s is TS-247's a_slow, estimate)
+    // How his aim and his turn build from wings level at the call, so he rolls in once, smoothly, with Lead (the owner's
+    // ruling: hand-overs blend; every figure an estimate, picked on the default 2-ship rejoin):
+    aimEasePerS: 2, // the aim closes on where it is going at 2 per second ...
+    aimRateDegps: 4, // ... at most 4°/s against Lead's course ...
+    aimAccelDegps2: 4, // ... building at 4°/s²
+    turnRateDegps2: 2.5, // the share of Lead's turn he matches grows at most 2.5°/s each second ...
+    turnJerkDegps3: 1.2, // ... building at 1.2°/s³
     gateOverKt: 10, // 10 kt true walking-pace closure target at the decision gate (the owner's ruling & 13 Dec 2026 Ruling 3, TS-182, TS-247)
     routeGateOverKt: 7, // 7 kt true closure at the gate when stopping in Route so geometric closure settles without boards (TS-247; estimate)
     frozenBearingDeg: 30, // frozen windscreen bearing off #2's nose from post-break trail (the owner's ruling, TS-182, TS-187)

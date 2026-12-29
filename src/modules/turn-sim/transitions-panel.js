@@ -119,7 +119,7 @@ export function createChangeUi({
   let side = 'keep';
   let rejoin = 'into';
   let turn = 'into'; // TRJ Into or Away (TS-174): which way Lead turns, toward #2's side or away from it
-  let trjDecisionFt = TRJ_DECISION_FT_DEFAULT; // 200 ft default (the owner's card; 60-250 ft, 10 ft steps; TS-253)
+  let trjDecisionFt = TRJ_DECISION_FT_DEFAULT; // 190 ft default (the owner's ruling; 60-250 ft, 10 ft steps; TS-253)
   let four = false;
   let whereNow = null; // the formation the aircraft are in, from the last update
   let fourLastSide = null; // the four's last side, from the last update
@@ -205,8 +205,8 @@ export function createChangeUi({
     },
   }, TURN_SWITCH.map((o) => h('option', { value: o.value, title: o.title, selected: o.value === turn }, o.label)));
 
-  // Adjustable TRJ 3D slant decision point (the owner's ruling, TS-253: 60-250 ft in 10 ft steps; default 200 ft, the owner's card).
-  const TRJ_DECISION_TITLE = 'Turning-rejoin 3D slant decision distance where #2 leaves the 30° X sightline onto the prop-spinner line (200 ft default, 60–250 ft in 10 ft steps; SMM 12.24 para 58).';
+  // Adjustable TRJ 3D slant decision point (the owner's ruling, TS-253: 60-250 ft in 10 ft steps; default 190 ft).
+  const TRJ_DECISION_TITLE = 'Turning-rejoin 3D slant decision distance where #2 leaves the 30° X sightline onto the prop-spinner line (190 ft default, 60–250 ft in 10 ft steps; SMM 12.24 para 58).';
   function clampTrjDecisionFt(val) {
     const n = Number(val);
     if (!Number.isFinite(n)) return trjDecisionFt;
