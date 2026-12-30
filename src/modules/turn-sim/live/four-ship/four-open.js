@@ -163,14 +163,16 @@ function ownTurn(wing, segments, t0, untilSec = t0) {
 
 /**
  * Fluid 4 to the offset box, "FOR OFFSET BOX, IN PLACE 90" (M19; AFM8 brief pp.21-22; SMM 16.41 paras 109-110): everyone
- * turns 90 toward #2's side in place at Lead's 3 G and roll, each flying his own turn. #3 and #4 turn with Lead; #2, on the
- * inside, flies straight until Lead has passed ahead of him, then turns, so he ends in fighting wing on the other side
- * (#4 the same off #3, in a box the other way). That leaves the pairs in trail. Then Lead speeds up to 220 KIAS and the elements spread to line abreast, #3 in the slot
- * between Lead and #2 and #4 outside #2, the second element 7,000 ft back (TS-18). The left box mirrors the right (Q2).
+ * turns 90 toward the side #2 is on (s) in place at Lead's 3 G and roll, each flying his own turn. #3 and #4 turn with Lead;
+ * #2, on the inside, flies straight until Lead has passed ahead of him, then turns, so he ends in fighting wing on the other
+ * side. That leaves the pairs in trail. Then Lead speeds up to 220 KIAS and the elements spread to line abreast, #3 in the
+ * slot between Lead and #2 and #4 outside #2, the second element 7,000 ft back (TS-18). The box may be on either side (sTo,
+ * the side #2 spreads to). With #2 on the right both boxes turn right, as the brief calls them (the owner's ruling): that
+ * puts #3 behind Lead, where a left turn would put him ahead. With #2 on the left it is the mirror.
  * The spread is on the calm steering (FOUR_CALM). They used to steer for their fighting wing places through the turn, which
  * swung round with Lead's nose and rocked them.
  */
-export function fluidToBox(start, t0, opts, s) {
+export function fluidToBox(start, t0, opts, s, sTo = s) {
   return legsInTurn(start, t0, opts, [
     (c) => {
       const lead = c.start[0];
@@ -187,7 +189,7 @@ export function fluidToBox(start, t0, opts, s) {
       return { lead: [turn], wings: [own(2), own(3), own(4)] };
     },
     (c) => {
-      const box = slotsFor('offsetBox', s, { ships: 4, spacingFt: c.spacingFt });
+      const box = slotsFor('offsetBox', sTo, { ships: 4, spacingFt: c.spacingFt });
       return {
         lead: toSpeed(c, 'offsetBox'),
         wings: [

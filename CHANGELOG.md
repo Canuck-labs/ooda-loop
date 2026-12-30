@@ -12,6 +12,7 @@ New lines go under "Next". To release, an owner renames "Next" to the version af
 - **Formation, Traffic:** the cockpit instruments follow the aircraft again. Before, they could show wings level in a turn.
 - **Formation:** in the 4-ship, the wingmen no longer rock from side to side going out to fighting wing, Fluid 4 and the offset box. They move out to the side a little earlier on the way to fighting wing. *Simulated only, not yet flown by a pilot.*
 - **Formation:** the 4-ship's turning rejoin from Spread 4 to fighting wing takes about half as long. #3 and #4 cut across the inside of Lead's turn instead of going round the outside. *Simulated only, not yet flown by a pilot.*
+- **Formation:** with #2 on the right, offset box left now starts with an in-place 90 right, as the four-plane brief calls it. It takes about 1 minute instead of 2 min 20 s. *Simulated only, not yet flown by a pilot.*
 - **Formation:** aircraft are drawn at their real size when it opens. Untick **Real aircraft size** for the bigger ones.
 
 ## V2.697

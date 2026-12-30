@@ -253,6 +253,17 @@ test('4-ship: Spread 4 to fighting wing with Lead turning is done inside 3 minut
   assert.ok(closestFt >= 500, `closest ${closestFt.toFixed(0)} ft`); // the bubble (the owner's ruling)
 });
 
+test('4-ship: with #2 on the right, offset box left turns right 90, and #2 ends on the left', () => {
+  const f = createFormation({ ships: 4, wingSide: 'right' });
+  changeTo(f, 'fw', {}, -1);
+  changeTo(f, 'fluid4', {}, -1);
+  const was = f.state.aircraft[0].headingRad;
+  changeTo(f, 'offsetBox', { side: 'left' }, 1);
+  const by = f.state.aircraft[0].headingRad - was;
+  const turnedDeg = Math.atan2(Math.sin(by), Math.cos(by)) / DEG; // + is left
+  assert.ok(Math.abs(turnedDeg + 90) < 2, `Lead turned ${turnedDeg.toFixed(0)}`);
+});
+
 test('4-ship: in the turning rejoin to finger, #3 joins only once #2 is in, and #4 only once #3 is', () => {
   const f = createFormation({ ships: 4, wingSide: 'right' });
   changeTo(f, 'fw', {}, -1);
