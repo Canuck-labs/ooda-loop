@@ -26,7 +26,7 @@ Home is CYMJ with alternates CYQR, CYYN and CYXE: a row per airfield, the map, a
 | Lightning strikes | NOAA NLDN. The only source at US bases; a labelled backup in Canada | 2 min | 10 min | Same. *Tested* |
 | Radar | Environment Canada, RainViewer after two failures; NOAA MRMS at US bases | 6 min | 20 min | Drawn faint and marked "STALE", or "failed". *Read* |
 | Satellite cloud | GOES | | 60 min | Marked stale. *Read* |
-| NOTAMs | NAV CANADA or the FAA, through the relay | 5 min | 30 min | "NOTAMs unavailable", with the last good time. If one can't be read: "NOTAMs incomplete", how many, and where to check, never "No NOTAMs". *Unreadable NOTAMs Tested, the rest Read* |
+| NOTAMs | NAV CANADA or the FAA, through the relay | 5 min | 30 min | "NOTAMs unavailable", with the last good time. If one can't be read: "NOTAMs incomplete", how many, and where to check, never "No NOTAMs". Region-wide ones are listed under each airfield. *Unreadable and region-wide NOTAMs Tested, the rest Read* |
 | SIGMETs, PIREPs | Through the relay, within 100 NM | 10 min | 30 min | "Unavailable", never "none". *Read* |
 
 The METAR, TAF, radar, lightning and satellite ages are the owner's ruling; the rest are estimates. The header reads "STALE" after 15 minutes with no good fetch. When every weather feed fails, a line says which and when. Last good reports are kept up to 3 days and shown with their age. *Tested*
