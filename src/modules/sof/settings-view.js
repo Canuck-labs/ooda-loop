@@ -102,9 +102,9 @@ export function createSettingsView({ settings, crosswind = null, view3d = null, 
     );
   }
 
-  // Traffic relay (SOF-7): empty until the owner's relay is set up; the Traffic layer stays hidden until it is a good address.
+  // The relay (SOF-7): it starts at our own address; emptied or not a good address, everything that comes through it is off.
   const relay = relayField(settings);
-  menu.section('Traffic').append(relay.element, hint('Leave empty to keep the Traffic layer hidden. The address is the relay only, such as https://traffic.example.workers.dev.'));
+  menu.section('Traffic').append(relay.element, hint('NOTAMs, SIGMETs, fronts and live traffic come through this address. It is filled in for you. Empty it to turn all four off.'));
 
   // Traffic display (the co-author's ruling): for the 2D layer and
   // the 3D view, kept in the SOF's "view3d" settings document; every choice starts at the look before it, so nothing changes until one is chosen.

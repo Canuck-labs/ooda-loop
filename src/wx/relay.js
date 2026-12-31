@@ -1,8 +1,8 @@
 // Our own Netlify relay (relay/README.md; SOF-40), shared so no module keeps its own copy of its address or of the address check
 // (modules never import each other). Plain values, no page.
 //
-// The SOF's "Traffic relay address" setting still starts empty, so its traffic, NOTAM and alert layers stay hidden until someone types
-// an address (SOF-7); it checks what is typed with relayOrigin below. The EP Tabletop's phone link starts from RELAY_ADDRESS (EP-8).
+// The SOF's "Traffic relay address" setting starts at RELAY_ADDRESS (the owner's ruling, 31 Dec 2026); it checks what is typed with
+// relayOrigin below. The EP Tabletop's phone link starts from RELAY_ADDRESS too (EP-8).
 
 /** The relay's live address, deployed from the co-author's computer (relay/README.md, "Live now", 7 Oct 2026). */
 export const RELAY_ADDRESS = 'https://dads-sof-relay.netlify.app';

@@ -12,6 +12,7 @@
 import { createSettings } from '../../storage/settings.js';
 import { triggerLimits, describeTrigger } from './waves.js';
 import { trafficUrl } from './traffic.js';
+import { RELAY_ADDRESS } from '../../wx/relay.js';
 import { CROSSWIND_DEFAULTS, RUNWAY_STATES } from './crosswind.js';
 import { AREA_CHOICES_NM, DEFAULT_AREA_NM, TRAFFIC_DISPLAY_DEFAULTS, cleanTrafficDisplay, MOUSE_LEFT_CHOICES, DEFAULT_MOUSE_LEFT } from './scene3d-model.js';
 import { cleanAirspaceHidden } from '../../airfields/airspace/filter.js';
@@ -23,7 +24,8 @@ const LOCAL = triggerLimits('local');
  * ceilingFt, visSm: the home alternate trigger, Local (MTCA) 2000/3 to begin with (V6, D59, D111).
  * banner: the new-caution banner (V6's "New-alert caution box"); its switch is in the menu (task 3).
  * lightningNm: the radius for lightning near home (V6's `lightningNm`), used from task 7.
- * trafficRelay: the address of our traffic relay (SPEC-sof, Live traffic layer); empty, so the Traffic layer is hidden.
+ * trafficRelay: the relay that NOTAMs, SIGMETs, fronts and live traffic come through. It starts at our own (the owner's ruling, 31 Dec 2026);
+ *   emptied, all four are off.
  * heightScale3d: how many times taller than the ground the 3D view draws heights (SOF-39); 5 is an estimate for readability, not from a source.
  */
 export const SETTINGS_DEFAULTS = Object.freeze({
@@ -31,7 +33,7 @@ export const SETTINGS_DEFAULTS = Object.freeze({
   visSm: LOCAL.visSm,
   banner: true,
   lightningNm: 20,
-  trafficRelay: '',
+  trafficRelay: RELAY_ADDRESS,
   heightScale3d: 5,
 });
 
@@ -97,7 +99,12 @@ export function cleanSettings(values, { snap = true } = {}) {
  * the fingers). The menu snaps it on commit, and everything else reads the snapped `get`.
  */
 export function createSofSettings(store) {
-  const inner = createSettings(store, SETTINGS_DEFAULTS);
+  // Version 1 started with no relay address and saved that blank along with any other setting, so a version 1 blank takes the built-in address.
+  // A box emptied from version 2 on stays empty.
+  const inner = createSettings(store, SETTINGS_DEFAULTS, {
+    version: 2,
+    migrate: (values) => (typeof values.trafficRelay === 'string' && values.trafficRelay.trim() ? values : { ...values, trafficRelay: RELAY_ADDRESS }),
+  });
   const update = (patch = {}) => {
     const next = {};
     for (const [key, value] of Object.entries(patch)) {
