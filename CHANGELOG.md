@@ -6,6 +6,8 @@ New lines go under "Next". To release, an owner renames "Next" to the version af
 
 ## Next
 
+## V2.707
+
 - **SOF Dashboard:** NOTAMs, SIGMETs and fronts work without typing a relay address, and Live traffic can be switched on under Layers. Empty the address in SOF settings to turn them off.
 
 ## V2.705
