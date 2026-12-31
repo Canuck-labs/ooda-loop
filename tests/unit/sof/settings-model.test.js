@@ -10,12 +10,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createStore } from '../../../src/storage/store.js';
+import { RELAY_ADDRESS } from '../../../src/wx/relay.js';
 import { SETTINGS_DEFAULTS, TRIGGER_OPTIONS, BANNER_HINT, withTrigger, snapCeiling, snapVisibility, snapLimits, createSofSettings } from '../../../src/modules/sof/settings-model.js';
 
 const fresh = () => createSofSettings(createStore(null).scope('sof'));
 
-test('every setting starts at its default: Local (MTCA) 2000/3, banner on, lightning 20 NM, no traffic relay, 3D heights x5', () => {
-  assert.deepEqual({ ...fresh().get() }, { ceilingFt: 2000, visSm: 3, banner: true, lightningNm: 20, trafficRelay: '', heightScale3d: 5 });
+test('every setting starts at its default: Local (MTCA) 2000/3, banner on, lightning 20 NM, our own relay, 3D heights x5', () => {
+  assert.deepEqual({ ...fresh().get() }, { ceilingFt: 2000, visSm: 3, banner: true, lightningNm: 20, trafficRelay: RELAY_ADDRESS, heightScale3d: 5 });
 });
 
 test('the trigger options are named from the numbers they fill in (D59, D111)', () => {
@@ -121,7 +122,7 @@ test('stored settings out of range or of the wrong type fall back to their defau
 test('a stored value in range but not on the step is snapped up, and one on the range is kept', () => {
   const store = createStore(null).scope('sof');
   store.set('settings', { version: 1, values: { ceilingFt: 2049, visSm: 2.8, lightningNm: 50, banner: false } });
-  assert.deepEqual({ ...createSofSettings(store).get() }, { ceilingFt: 2100, visSm: 3, banner: false, lightningNm: 50, trafficRelay: '', heightScale3d: 5 });
+  assert.deepEqual({ ...createSofSettings(store).get() }, { ceilingFt: 2100, visSm: 3, banner: false, lightningNm: 50, trafficRelay: RELAY_ADDRESS, heightScale3d: 5 });
 });
 
 test('an update with an out-of-range number is dropped; the rest of it applies', () => {
@@ -155,4 +156,14 @@ test('F6: the banner switch\'s hint does not claim the cards show every caution:
   assert.match(BANNER_HINT, /airfield cards show every weather caution either way/);
   assert.match(BANNER_HINT, /lightning shows in the map strip/);
   assert.doesNotMatch(BANNER_HINT, /show every caution either way/, 'the old wording was false for lightning');
+});
+
+test('a computer that saved the old blank relay address gets the built-in one and keeps its limits; a box emptied now stays empty', () => {
+  const store = createStore(null).scope('sof');
+  store.set('settings', { version: 1, values: { ceilingFt: 2500, trafficRelay: '' } });
+  const settings = createSofSettings(store);
+  assert.equal(settings.get().trafficRelay, RELAY_ADDRESS);
+  assert.equal(settings.get().ceilingFt, 2500);
+  settings.update({ trafficRelay: '' });
+  assert.equal(createSofSettings(store).get().trafficRelay, '');
 });

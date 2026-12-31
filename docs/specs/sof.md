@@ -31,7 +31,7 @@ Home is CYMJ with alternates CYQR, CYYN and CYXE: a row per airfield, the map, a
 
 The METAR, TAF, radar, lightning and satellite ages are the owner's ruling; the rest are estimates. The header reads "STALE" after 15 minutes with no good fetch. When every weather feed fails, a line says which and when. Last good reports are kept up to 3 days and shown with their age. *Tested*
 
-NOTAMs, SIGMETs, fronts and traffic are off until a relay address is typed in SOF settings. US NOTAMs also need FAA keys.
+NOTAMs, SIGMETs, fronts and traffic come through the owners' relay. Its address is filled in under SOF settings; emptying the box turns all four off. US NOTAMs also need FAA keys.
 
 ## Limits and calls
 
@@ -116,7 +116,7 @@ Never navigate by it.
 | A stale METAR below limits stays red, one within reads Unknown | Old good news can't be trusted |
 | Taxiway closures are not shown as critical | Only runway, aerodrome, approach aid and lighting outages are |
 | Crosswind levels and home limits are editable | Orders are references, not walls |
-| The relay address is typed in | Nothing needing it runs until someone chooses. Sign-out and notes use the owners' relay, fixed in `src/wx/relay.js`. Change it in your own copy before typing a unit code |
+| The relay address is built in | Owner's ruling: no computer should need it typed. In your own copy, change it in `src/wx/relay.js`, where the sign-out and notes address is too, before typing a unit code |
 | NOAA strikes are off by default at Moose Jaw | They are not yet checked against Environment Canada there |
 | At USAF bases, TEMPO thunderstorms and rain or snow showers don't count against an alternate | AFMAN 11-202V3 4.16.4.1 |
 | At USAF bases, an alternate with only GPS approaches is not suitable | AFMAN 11-202V3 4.17.3; co-author's ruling that the T-6 can't rely on GPS |
