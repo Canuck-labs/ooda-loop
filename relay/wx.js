@@ -49,7 +49,8 @@ const cleanText = (v, max = MAX_TEXT) => (typeof v === 'string' ? v.replace(/[^\
 
 /**
  * NAV CANADA's reply rebuilt: [{ id, location, start, end, raw }] for the asked sites only. A NOTAM with no readable text, or past MAX_NOTAMS, is
- * left out and counted in `dropped` ({ CYMJ: 1 }), so the page never says "No NOTAMs" for that field. One with no field counts against every site.
+ * left out and counted in `dropped` ({ CYMJ: 1 }), so the page never says "No NOTAMs" for that field. A region-wide one (A) CZWG) has no location: NAV CANADA
+ * repeats it for each site asked, named in `position.pointReference`, so it goes with that site. One that names no field at all counts against every site.
  */
 export function trimNotams(upstream, sites, dropped = {}) {
   if (!upstream || typeof upstream !== 'object' || !Array.isArray(upstream.data)) return null;
@@ -58,11 +59,15 @@ export function trimNotams(upstream, sites, dropped = {}) {
   const drop = (names) => names.forEach((s) => { dropped[s] = (dropped[s] ?? 0) + 1; });
   for (const n of upstream.data) {
     if (!n || n.type !== 'notam') continue;
-    if (typeof n.location !== 'string') {
+    const location = n.location ?? n.position?.pointReference;
+    if (typeof location !== 'string') {
       drop(sites);
       continue;
     }
-    if (!want.has(n.location)) continue;
+    if (!want.has(location)) {
+      if (n.location == null) drop(sites); // region-wide, but not tied to a field we asked for
+      continue;
+    }
     let raw = null;
     try {
       raw = cleanText(JSON.parse(typeof n.text === 'string' ? n.text : 'null')?.raw);
@@ -70,13 +75,13 @@ export function trimNotams(upstream, sites, dropped = {}) {
       raw = null;
     }
     if (!raw || out.length >= MAX_NOTAMS) {
-      drop([n.location]);
+      drop([location]);
       continue;
     }
     const id = raw.match(/\(([A-Z]\d{4}\/\d{2})/)?.[1] ?? null;
     out.push({
       id: id && NOTAM_ID.test(id) ? id : null,
-      location: n.location,
+      location,
       start: typeof n.startValidity === 'string' && ISO.test(n.startValidity) ? n.startValidity : null,
       end: typeof n.endValidity === 'string' && ISO.test(n.endValidity) ? n.endValidity : null,
       raw,
